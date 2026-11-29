@@ -195,6 +195,26 @@ export function sanitizeResult(raw: unknown): TmdbSearchResult | undefined {
   return result;
 }
 
+/** Enough of a title's TMDB info to look it up without it being saved: what the popup sends for a preview card. */
+export interface TmdbRef {
+  kind: TmdbKind;
+  id: number;
+  seasons?: number;
+  imdbId?: string;
+}
+
+/** Checks a TMDB reference that came back from the popup. */
+export function sanitizeTmdbRef(raw: unknown): TmdbRef | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const r = raw as Record<string, unknown>;
+  if (typeof r.id !== "number" || !Number.isInteger(r.id) || r.id <= 0) return undefined;
+  if (r.kind !== "movie" && r.kind !== "tv") return undefined;
+  const ref: TmdbRef = { kind: r.kind, id: r.id };
+  if (typeof r.seasons === "number" && Number.isInteger(r.seasons) && r.seasons >= 0 && r.seasons <= 200) ref.seasons = r.seasons;
+  if (typeof r.imdbId === "string" && /^tt\d{5,10}$/.test(r.imdbId)) ref.imdbId = r.imdbId;
+  return ref;
+}
+
 /** The saved item this result already is, if there is one: the same TMDB title, or the same name and year. */
 export function findOnShelf(result: Pick<TmdbSearchResult, "id" | "kind" | "title" | "year">, items: SavedItem[]): SavedItem | undefined {
   const wanted = normalizeTitle(result.title);

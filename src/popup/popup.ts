@@ -26,6 +26,7 @@ import {
   findOnShelf,
   onlineSearchState,
   type SearchMode,
+  type TmdbRef,
   type TmdbSearchResult,
 } from "../shared/tmdb-search.js";
 import {
@@ -1703,6 +1704,20 @@ function onlineResultRow(result: TmdbSearchResult): HTMLLIElement {
   }
   li.append(lead, body, action);
 
+  // Tapping the row opens the title's full card without saving it. Not when fixing a match: there the button is the choice.
+  if (!matching) {
+    li.tabIndex = 0;
+    li.addEventListener("click", (e) => {
+      if (!(e.target instanceof Element && e.target.closest("button"))) void openPreview(result);
+    });
+    li.addEventListener("keydown", (e) => {
+      if (e.target === li && (e.key === "Enter" || e.key === " ")) {
+        e.preventDefault();
+        void openPreview(result);
+      }
+    });
+  }
+
   // The description is cut to two lines, so resting the pointer on a row shows all of it.
   const overviewEl = body.querySelector<HTMLElement>(".online-overview");
   if (overviewEl && result.overview) {
@@ -1775,6 +1790,29 @@ function renderOnlineResults(): void {
       list.append(onlineResultRow(result));
     }
     onlineBodyEl.replaceChildren(list);
+  }
+}
+
+/** Which result's card is loading, so a slow answer for a row you already left is ignored. */
+let previewLoading: string | undefined;
+
+/** A search result's full card, from TMDB, without adding it to the shelf. */
+async function openPreview(result: TmdbSearchResult): Promise<void> {
+  const key = `${result.kind}:${result.id}`;
+  previewLoading = key;
+  cancelRowHover();
+  try {
+    const response = await sendToBackground({ action: "previewTmdb", result });
+    if (previewLoading !== key) return;
+    if (!response.ok) throw new Error(response.error);
+    if (!("item" in response) || !response.item) throw new Error("Nothing came back for it.");
+    previewItem = response.item;
+    previewResult = result;
+    showDetails(response.item, "preview");
+  } catch (err) {
+    if (previewLoading === key) showStatus(err instanceof Error ? err.message : "Could not load it.", true);
+  } finally {
+    if (previewLoading === key) previewLoading = undefined;
   }
 }
 
@@ -3716,8 +3754,25 @@ const pickTitleEl = document.getElementById("pick-title")!;
 const pickDetailEl = document.getElementById("pick-detail")!;
 const pickOverviewEl = document.getElementById("pick-overview")!;
 const pickStartEl = document.getElementById("pick-start") as HTMLButtonElement;
-const pickOpenEl = document.getElementById("pick-open") as HTMLButtonElement;
+const pickTraktEl = document.getElementById("pick-trakt") as HTMLButtonElement;
+const pickAddEl = document.getElementById("pick-add") as HTMLButtonElement;
 let pickedId: string | undefined;
+/** A search result's card: the title isn't on the shelf, so it lives here instead of in allItems. */
+let previewItem: SavedItem | undefined;
+let previewResult: TmdbSearchResult | undefined;
+
+/** The item the open card shows: the previewed result, or a saved item. */
+function cardItem(): SavedItem | undefined {
+  if (previewItem && previewItem.id === pickedId) return previewItem;
+  return allItems.find((i) => i.id === pickedId);
+}
+
+/** A previewed title isn't saved, so the background is sent its TMDB info instead of looking it up by id. */
+function tmdbArg(item: SavedItem): { tmdb?: TmdbRef } {
+  if (item !== previewItem || !item.tmdb) return {};
+  const { kind, id, seasons, imdbId } = item.tmdb;
+  return { tmdb: { kind, id, ...(seasons !== undefined ? { seasons } : {}), ...(imdbId ? { imdbId } : {}) } };
+}
 
 const pickChipsEl = document.getElementById("pick-chips")!;
 const pickReviewEl = document.getElementById("pick-review")!;
@@ -3739,8 +3794,11 @@ const pickAgainEl = document.getElementById("pick-again") as HTMLButtonElement;
 const pickEditEl = document.getElementById("pick-edit") as HTMLButtonElement;
 const pickCloseEl = document.getElementById("pick-close") as HTMLButtonElement;
 
-/** "pick" is the random suggestion; "info" is what opens when you tap a row. Same card, different layout. */
-type DetailMode = "pick" | "info";
+/**
+ * "pick" is the random suggestion; "info" is what opens when you tap a row; "preview" is a search result that isn't on
+ * the shelf. Same card, different layout.
+ */
+type DetailMode = "pick" | "info" | "preview";
 
 /** The small labels under an item's title on its card: kind, status, progress, your rating, list and tags. */
 function detailChips(item: SavedItem): Array<{ text: string; className: string }> {
@@ -3758,7 +3816,7 @@ function detailChips(item: SavedItem): Array<{ text: string; className: string }
 /** Adds Trakt's community rating to the open card's facts once it arrives. Quietly does nothing without a Client ID. */
 async function showTraktRating(item: SavedItem): Promise<void> {
   try {
-    const response = await sendToBackground({ action: "traktRating", id: item.id });
+    const response = await sendToBackground({ action: "traktRating", id: item.id, ...tmdbArg(item) });
     if (!response.ok || !("traktRating" in response) || !response.traktRating) return;
     // Only if the same card is still open.
     if (pickedId !== item.id || pickDialogEl.hidden) return;
@@ -3772,7 +3830,8 @@ async function showTraktRating(item: SavedItem): Promise<void> {
 function showDetails(item: SavedItem, mode: DetailMode): void {
   cancelRowHover();
   pickedId = item.id;
-  const info = mode === "info";
+  const info = mode !== "pick";
+  const preview = mode === "preview";
   closeRatings();
   // Series and anime that TMDB knows get a graph icon that turns the card into the episode ratings grid.
   const hasGraph = info && item.tmdb?.kind === "tv";
@@ -3795,11 +3854,12 @@ function showDetails(item: SavedItem, mode: DetailMode): void {
   pickOverviewEl.textContent = overview ?? "";
   pickOverviewEl.hidden = !overview;
 
-  // The suggestion doesn't need your tags and review; the item's own card shows everything.
-  const chips = detailChips(item).filter((chip) => info || !chip.className.includes("pick-chip-tag"));
+  // The suggestion doesn't need your tags and review; the item's own card shows everything. A preview isn't on the
+  // shelf, so it has no status or progress: only its kind.
+  const chips = preview ? detailChips(item).slice(0, 1) : detailChips(item).filter((chip) => info || !chip.className.includes("pick-chip-tag"));
   const chipEls: HTMLElement[] = chips.map(({ text, className }) => textPart(text, className));
   // On the item's own card, a small "+ S2 E4" pill among the chips marks the next episode watched: no extra row.
-  const step = info ? episodeStep(item) : undefined;
+  const step = info && !preview ? episodeStep(item) : undefined;
   if (step) {
     const add = document.createElement("button");
     add.type = "button";
@@ -3816,7 +3876,7 @@ function showDetails(item: SavedItem, mode: DetailMode): void {
     chipEls.splice(firstTag === -1 ? chipEls.length : firstTag, 0, add);
   }
   // Recommendations for a title TMDB knows, shown where the search results go.
-  if (info && item.tmdb) {
+  if (info && !preview && item.tmdb) {
     const similar = document.createElement("button");
     similar.type = "button";
     similar.className = "pick-chip pick-chip-link";
@@ -3829,7 +3889,7 @@ function showDetails(item: SavedItem, mode: DetailMode): void {
     chipEls.push(similar);
   }
   // Where the title stands with Trakt; a title Trakt couldn't match gets a way to fix it.
-  const badge = info ? traktBadge(item, traktLink) : undefined;
+  const badge = info && !preview ? traktBadge(item, traktLink) : undefined;
   if (badge) {
     const icons: Record<string, string> = { synced: "cloud_done", waiting: "cloud_upload", problem: "sync_problem", "no-info": "cloud_off" };
     const chip = document.createElement(badge.state === "problem" ? "button" : "span");
@@ -3854,7 +3914,13 @@ function showDetails(item: SavedItem, mode: DetailMode): void {
   pickStartEl.textContent = inProgress ? "Mark as done" : item.type === "book" ? "Start reading" : "Start watching";
   pickActionsEl.hidden = info;
   pickAgainEl.hidden = info;
-  pickEditEl.hidden = !info;
+  pickEditEl.hidden = !info || preview;
+  pickAddEl.hidden = !preview;
+  if (preview) {
+    const onShelf = previewResult ? Boolean(findOnShelf(previewResult, allItems)) : false;
+    pickAddEl.disabled = onShelf;
+    pickAddEl.textContent = onShelf ? "On shelf" : "Add to shelf";
+  }
   pickCloseEl.hidden = false;
   // On the suggestion, Start watching is the one strong button; on the item's card, Close is.
   pickCloseEl.className = info ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
@@ -3885,7 +3951,7 @@ function showDetails(item: SavedItem, mode: DetailMode): void {
   );
   pickWatchEl.hidden = pickWatchEl.childElementCount === 0;
 
-  pickOpenEl.hidden = !isHttpUrl(item.sourceUrl ?? "");
+  pickTraktEl.hidden = !item.tmdb;
   pickFooterEl.hidden = false;
   pickDialogEl.hidden = false;
 
@@ -3924,7 +3990,7 @@ function trailerButton(item: SavedItem): HTMLButtonElement {
     btn.disabled = true;
     say("Looking…");
     try {
-      const response = await sendToBackground({ action: "trailerFor", id: item.id });
+      const response = await sendToBackground({ action: "trailerFor", id: item.id, ...tmdbArg(item) });
       if (!response.ok) throw new Error(response.error);
       if (!("trailer" in response)) throw new Error("No answer came back.");
       if (!response.trailer) {
@@ -4007,7 +4073,7 @@ function showPickEmpty(): void {
   pickTitleEl.textContent = "Nothing matches";
   pickTitleEl.title = "";
   pickDetailEl.textContent = "Try a longer length or another genre, or tap Clear.";
-  for (const el of [pickChipsEl, pickOverviewEl, pickMoreEl, pickReviewEl, pickActionsEl, pickWatchEl, pickOpenEl, pickAgainEl, pickEditEl]) {
+  for (const el of [pickChipsEl, pickOverviewEl, pickMoreEl, pickReviewEl, pickActionsEl, pickWatchEl, pickTraktEl, pickAddEl, pickAgainEl, pickEditEl]) {
     el.hidden = true;
   }
   pickCloseEl.hidden = false;
@@ -4070,6 +4136,8 @@ function closePick(): void {
   closeRatings();
   pickDialogEl.hidden = true;
   pickedId = undefined;
+  previewItem = undefined;
+  previewResult = undefined;
 }
 
 /* ── Episode ratings (the card's second view) ─────────────── */
@@ -4380,7 +4448,7 @@ async function openRatings(item: SavedItem, force = false): Promise<void> {
   ratingsMessage("Loading ratings…");
   erBackEl.focus();
   try {
-    const response = await sendToBackground({ action: "episodeRatings", id: item.id, force });
+    const response = await sendToBackground({ action: "episodeRatings", id: item.id, ...tmdbArg(item), force });
     if (ratingsFor !== item.id) return;
     if (!response.ok) throw new Error(response.error);
     if (!("episodeRatings" in response)) throw new Error("No ratings came back.");
@@ -4396,14 +4464,14 @@ document.getElementById("pick-again")!.addEventListener("click", () => pickForMe
 pickDialogEl.querySelector("[data-pick-dismiss]")!.addEventListener("click", closePick);
 pickCloseEl.addEventListener("click", closePick);
 pickGraphEl.addEventListener("click", () => {
-  const item = allItems.find((i) => i.id === pickedId);
+  const item = cardItem();
   if (item) void openRatings(item);
 });
 /** Back from the grid to the card, redrawn so its progress and next-episode pill match what was marked. */
 function leaveRatings(): void {
   closeRatings();
-  const fresh = allItems.find((i) => i.id === pickedId);
-  if (fresh && !pickDialogEl.hidden) showDetails(fresh, "info");
+  const fresh = cardItem();
+  if (fresh && !pickDialogEl.hidden) showDetails(fresh, fresh === previewItem ? "preview" : "info");
   pickGraphEl.focus();
 }
 
@@ -4427,10 +4495,22 @@ pickStartEl.addEventListener("click", async () => {
   showStatus(error ?? (next === "done" ? "Marked as done." : "Marked as in progress."), Boolean(error));
   if (!error && next === "done") maybeAskRating(item.id);
 });
-pickOpenEl.addEventListener("click", () => {
-  const item = allItems.find((i) => i.id === pickedId);
-  const url = item?.sourceUrl;
-  if (url) void chrome.tabs.create({ url });
+pickTraktEl.addEventListener("click", async () => {
+  const item = cardItem();
+  if (!item?.tmdb) return;
+  const { kind, id } = item.tmdb;
+  try {
+    const response = await sendToBackground({ action: "traktPage", tmdb: { kind, id }, title: item.title, ...(item.year ? { year: item.year } : {}) });
+    if (!response.ok) throw new Error(response.error);
+    if ("url" in response) void chrome.tabs.create({ url: response.url });
+  } catch (err) {
+    showStatus(err instanceof Error ? err.message : "Could not open Trakt.", true);
+  }
+});
+pickAddEl.addEventListener("click", () => {
+  const result = previewResult;
+  closePick();
+  if (result) void addFromOnline(result);
 });
 
 /* ── Duplicates ──────────────────────────────────────────── */

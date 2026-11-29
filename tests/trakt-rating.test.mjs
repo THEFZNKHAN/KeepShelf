@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { RATING_FRESH_MS, parseTraktRating, ratingPath, ratingText, sanitizeCachedRating, traktIdFromSearch } from "../dist-test/trakt-rating.js";
+import { RATING_FRESH_MS, parseTraktRating, ratingPath, ratingText, sanitizeCachedRating, traktIdFromSearch, traktPageUrl, traktSearchUrl, traktSlugFromSearch } from "../dist-test/trakt-rating.js";
 
 test("Trakt's rating is shown as a percentage, and only with votes behind it", () => {
   assert.deepEqual(parseTraktRating({ rating: 8.4123, votes: 2500, distribution: {} }), { percent: 84, votes: 2500 });
@@ -28,4 +28,16 @@ test("a cached rating is used for a day, then fetched again", () => {
   assert.equal(sanitizeCachedRating({ at: now - RATING_FRESH_MS - 1, rating: null }, now), undefined);
   assert.equal(sanitizeCachedRating({ at: now + 5000, rating: null }, now), undefined);
   assert.equal(sanitizeCachedRating({ at: now, rating: { percent: "x" } }, now), undefined);
+});
+
+test("a title's Trakt page comes from its slug, with Trakt's search as the fallback", () => {
+  const search = [{ type: "show", show: { title: "Dark", ids: { trakt: 120, slug: "dark", tmdb: 70523 } } }];
+  assert.equal(traktSlugFromSearch(search, "tv"), "dark");
+  assert.equal(traktSlugFromSearch(search, "movie"), undefined);
+  assert.equal(traktSlugFromSearch([{ show: { ids: { slug: "../evil" } } }], "tv"), undefined);
+  assert.equal(traktSlugFromSearch(undefined, "tv"), undefined);
+  assert.equal(traktPageUrl("tv", "dark"), "https://trakt.tv/shows/dark");
+  assert.equal(traktPageUrl("movie", "the-matrix-1999"), "https://trakt.tv/movies/the-matrix-1999");
+  assert.equal(traktSearchUrl("Dark & Light", "2017"), "https://trakt.tv/search?query=Dark%20%26%20Light%202017");
+  assert.equal(traktSearchUrl("Dark"), "https://trakt.tv/search?query=Dark");
 });

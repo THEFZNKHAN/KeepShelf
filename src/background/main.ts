@@ -45,6 +45,8 @@ import {
   parseResultList,
   parseSearchResults,
   sanitizeResult,
+  sanitizeTmdbRef,
+  type TmdbRef,
 } from "../shared/tmdb-search.js";
 import { TRAILER_LANGUAGES, pickTrailer } from "../shared/trailer.js";
 import { newTitlesOnly, type TraktTitle } from "../shared/trakt-recs.js";
@@ -70,6 +72,7 @@ import {
   previewPull,
   applyPull,
   communityRating,
+  traktPageFor,
   traktForYou,
   traktRelated,
   autoPull,
@@ -167,8 +170,14 @@ async function tmdbClient() {
  */
 const RATINGS_KEY = "keepshelf_er_";
 
-async function episodeRatingsFor(id: string, force: boolean): Promise<MessageResponse> {
-  const tmdb = (await getAllItems()).find((i) => i.id === id)?.tmdb;
+/** The TMDB info a card asks about: sent with the message for a title that isn't saved (a preview), else the saved item's. */
+async function tmdbOf(id: unknown, raw: unknown): Promise<TmdbRef | undefined> {
+  if (raw !== undefined) return sanitizeTmdbRef(raw);
+  return typeof id === "string" ? (await getAllItems()).find((i) => i.id === id)?.tmdb : undefined;
+}
+
+async function episodeRatingsFor(id: string, raw: unknown, force: boolean): Promise<MessageResponse> {
+  const tmdb = await tmdbOf(id, raw);
   if (!tmdb || tmdb.kind !== "tv") return { ok: false, error: "This title has no TMDB series info, so there are no episode ratings." };
 
   const key = `${RATINGS_KEY}${tmdb.id}`;
@@ -295,8 +304,8 @@ async function traktResults(titles: TraktTitle[]): Promise<TmdbSearchResult[]> {
  * A title's trailer link, picked from TMDB's videos. English and untagged videos first; a film with none (many are
  * only in their own language) is asked again across the common languages. Fetched when the button is pressed, never stored.
  */
-async function trailerFor(id: unknown): Promise<MessageResponse> {
-  const tmdb = typeof id === "string" ? (await getAllItems()).find((i) => i.id === id)?.tmdb : undefined;
+async function trailerFor(id: unknown, raw: unknown): Promise<MessageResponse> {
+  const tmdb = await tmdbOf(id, raw);
   if (!tmdb) return { ok: false, error: "This title has no TMDB info, so there is no trailer to look for." };
   const client = await tmdbClient();
   if (!client) return { ok: false, error: "Add your TMDB token in Settings first." };
@@ -340,6 +349,21 @@ async function addFromTmdb(raw: unknown): Promise<MessageResponse> {
     return await saveAndSync(newItemFromResult(result, info));
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : "Could not add it." };
+  }
+}
+
+/** A result's full card without saving it: the same item Add would save, with a stand-in id. */
+async function previewTmdb(raw: unknown): Promise<MessageResponse> {
+  const result = sanitizeResult(raw);
+  if (!result) return { ok: false, error: "That result isn't valid." };
+  const client = await tmdbClient();
+  if (!client) return { ok: false, error: "Add your TMDB token in Settings first." };
+  try {
+    const info = await fetchDetails(client, result.kind, result.id);
+    const item: SavedItem = { ...newItemFromResult(result, info), id: `preview:${result.kind}:${result.id}`, savedAt: Date.now() };
+    return { ok: true, item };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : "Could not load it." };
   }
 }
 
@@ -693,7 +717,10 @@ async function handleMessage(message: MessageAction): Promise<MessageResponse> {
       return searchTmdb(message.query);
     }
     case "trailerFor": {
-      return trailerFor(message.id);
+      return trailerFor(message.id, message.tmdb);
+    }
+    case "previewTmdb": {
+      return previewTmdb(message.result);
     }
     case "similarTmdb": {
       return similarTmdb(message.id);
@@ -705,7 +732,7 @@ async function handleMessage(message: MessageAction): Promise<MessageResponse> {
       return addFromTmdb(message.result);
     }
     case "episodeRatings": {
-      return episodeRatingsFor(message.id, Boolean(message.force));
+      return episodeRatingsFor(message.id, message.tmdb, Boolean(message.force));
     }
     case "refreshStaleTmdb": {
       return { ok: true, items: await refreshStaleTmdb() };
@@ -744,9 +771,16 @@ async function handleMessage(message: MessageAction): Promise<MessageResponse> {
     case "traktPreview":
       return { ok: true, traktPreview: await previewTrakt() };
     case "traktRating": {
-      const tmdb = (await getAllItems()).find((i) => i.id === message.id)?.tmdb;
+      const tmdb = await tmdbOf(message.id, message.tmdb);
       if (!tmdb) return { ok: true, traktRating: null };
       return { ok: true, traktRating: (await communityRating(tmdb)) ?? null };
+    }
+    case "traktPage": {
+      const tmdb = sanitizeTmdbRef(message.tmdb);
+      const title = typeof message.title === "string" ? message.title.slice(0, 200) : "";
+      if (!tmdb || !title) return { ok: false, error: "This title has no TMDB info to find it on Trakt with." };
+      const year = typeof message.year === "string" && /^\d{4}$/.test(message.year) ? message.year : undefined;
+      return { ok: true, url: await traktPageFor(tmdb, title, year) };
     }
     case "traktForYou":
       return { ok: true, tmdbResults: await traktResults(await traktForYou()) };

@@ -5,7 +5,6 @@ arrow_upward
 auto_awesome
 auto_fix_high
 backup
-bar_chart
 block
 bolt
 book
@@ -52,6 +51,7 @@ insights
 keep
 key
 label
+leaderboard
 link
 list
 lists

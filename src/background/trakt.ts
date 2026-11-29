@@ -43,7 +43,16 @@ import {
   reseedIds,
 } from "../shared/trakt-sync.js";
 import { STORAGE_KEY, getAllItems, importItems } from "../shared/storage.js";
-import { parseTraktRating, ratingPath, sanitizeCachedRating, traktIdFromSearch, type TraktRating } from "../shared/trakt-rating.js";
+import {
+  parseTraktRating,
+  ratingPath,
+  sanitizeCachedRating,
+  traktIdFromSearch,
+  traktPageUrl,
+  traktSearchUrl,
+  traktSlugFromSearch,
+  type TraktRating,
+} from "../shared/trakt-rating.js";
 import { TRAKT_SUGGESTIONS, parseTraktTitles, type TraktTitle } from "../shared/trakt-recs.js";
 import {
   PULL_MINUTES,
@@ -874,6 +883,18 @@ export async function communityRating(tmdb: { kind: "movie" | "tv"; id: number; 
 async function traktIdFor(tmdb: { kind: "movie" | "tv"; id: number; imdbId?: string }): Promise<string | undefined> {
   if (tmdb.imdbId && /^tt\d{5,10}$/.test(tmdb.imdbId)) return tmdb.imdbId;
   return traktIdFromSearch(await publicGet<unknown>(`/search/tmdb/${tmdb.id}?type=${tmdb.kind === "movie" ? "movie" : "show"}`), tmdb.kind);
+}
+
+/** The title's page on trakt.tv, found by its TMDB id with a Client ID; otherwise Trakt's search for its name. */
+export async function traktPageFor(tmdb: { kind: "movie" | "tv"; id: number }, title: string, year?: string): Promise<string> {
+  try {
+    const raw = await publicGet<unknown>(`/search/tmdb/${tmdb.id}?type=${tmdb.kind === "movie" ? "movie" : "show"}`);
+    const slug = traktSlugFromSearch(raw, tmdb.kind);
+    if (slug) return traktPageUrl(tmdb.kind, slug);
+  } catch {
+    /* Trakt is down or slow: its search still works */
+  }
+  return traktSearchUrl(title, year);
 }
 
 /* ── Suggestions ─────────────────────────────────────────── */
