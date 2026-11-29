@@ -34,11 +34,11 @@
 
 ---
 
-## Watch the 30-second tour
+## Watch the 1-minute tour
 
 <p align="center">
-  <a href="https://www.youtube.com/watch?v=GCHKYvO2Efs">
-    <img width="640" alt="Kept in 30 seconds: save in one click, two-way Trakt sync, episode ratings and more (watch on YouTube)" src="https://img.youtube.com/vi/GCHKYvO2Efs/maxresdefault.jpg" />
+  <a href="https://www.youtube.com/watch?v=uPh37mFAd7E">
+    <img width="640" alt="Kept in one minute: save in one click, two-way Trakt sync, episode ratings, books, stats and more (watch on YouTube)" src="https://img.youtube.com/vi/uPh37mFAd7E/maxresdefault.jpg" />
   </a>
 </p>
 
