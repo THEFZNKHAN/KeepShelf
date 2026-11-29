@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128"><defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#232327"/><stop offset="1" stop-color="#0B0B0C"/></linearGradient>
+  <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#fff" stop-opacity=".10"/></linearGradient>
+  <linearGradient id="por" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCDCE1"/></linearGradient>
+  <linearGradient id="por2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C9C9CF"/><stop offset="1" stop-color="#8E8E96"/></linearGradient>
+  <radialGradient id="glow"><stop offset="0" stop-color="#30D158" stop-opacity=".55"/><stop offset="1" stop-color="#30D158" stop-opacity="0"/></radialGradient>
+  <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2.2" flood-color="#000" flood-opacity=".55"/></filter>
+</defs>
+<rect x="4" y="4" width="120" height="120" rx="28" fill="url(#bg)"/>
+<rect x="4.75" y="4.75" width="118.5" height="118.5" rx="27.25" fill="none" stroke="url(#edge)" stroke-width="1.5"/>
+<circle cx="99" cy="38" r="15" fill="url(#glow)"/>
+<g filter="url(#sh)">
+  <rect x="80" y="36" width="22" height="56" rx="3.5" fill="url(#por2)" transform="rotate(-24 80 92)"/>
+  <rect x="40" y="30" width="17" height="62" rx="3.5" fill="url(#por)"/>
+  <rect x="24" y="92" width="80" height="8" rx="4" fill="url(#por)"/>
+</g>
+<circle cx="99" cy="38" r="6.5" fill="#30D158"/></svg>
