@@ -339,11 +339,11 @@
   font-size: 13px;
 }
 
-.pick-open {
+.pick-trakt {
   margin-top: 8px;
 }
 
-.pick-panel.is-card .pick-footer .pick-open {
+.pick-panel.is-card .pick-footer .pick-trakt {
   width: auto;
   margin: 0 auto 0 0;
 }

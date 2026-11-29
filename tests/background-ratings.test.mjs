@@ -149,3 +149,12 @@ test("TMDB failures come back as plain errors and are not cached", async () => {
   status = 200;
   assert.equal((await send({ action: "episodeRatings", id: "show" })).ok, true);
 });
+
+test("a title that isn't saved gets ratings from the TMDB info sent with it", async () => {
+  reset();
+  const res = await send({ action: "episodeRatings", id: "preview:tv:1399", tmdb: { kind: "tv", id: 1399, seasons: 2 } });
+  assert.equal(res.ok, true);
+  assert.match(calls[0], /^\/3\/tv\/1399\?season\/1,season\/2$/);
+  const bad = await send({ action: "episodeRatings", id: "show", tmdb: { kind: "movie", id: 9 } });
+  assert.equal(bad.ok, false);
+});

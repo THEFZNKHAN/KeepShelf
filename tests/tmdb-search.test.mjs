@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   AUTO_SEARCH_DELAY_MS, DEFAULT_SEARCH_MODE, MAX_RESULTS, SEARCH_MODES, findOnShelf, guessType, newItemFromResult, onlineSearchState,
-  franchiseBase, matchesFranchise, mergeFranchise, parseResultList, parseSearchResults, sanitizeResult, tmdbPageUrl,
+  franchiseBase, matchesFranchise, mergeFranchise, parseResultList, parseSearchResults, sanitizeResult, sanitizeTmdbRef, tmdbPageUrl,
 } from "../dist-test/tmdb-search.js";
 
 const movie = (id, extra = {}) => ({ id, media_type: "movie", title: `Movie ${id}`, release_date: "2018-05-04", overview: "A film.", poster_path: "/p.jpg", vote_average: 7.46, vote_count: 120, genre_ids: [28], original_language: "en", ...extra });
@@ -216,4 +216,14 @@ test("mergeFranchise keeps a movie and a show with the same id apart, sorts titl
   });
   assert.deepEqual(out.map((r) => r.title), ["Has year", "Same id, a film", "No year"], "1999, 2000, then no year");
   assert.deepEqual(mergeFranchise({ self: { id: 1, kind: "movie" }, collection: [], named: [], recommended: [] }), []);
+});
+
+test("sanitizeTmdbRef keeps only a valid kind, id, season count and IMDb id", () => {
+  assert.deepEqual(sanitizeTmdbRef({ kind: "tv", id: 70523, seasons: 3, imdbId: "tt5753856", overview: "x" }), { kind: "tv", id: 70523, seasons: 3, imdbId: "tt5753856" });
+  assert.deepEqual(sanitizeTmdbRef({ kind: "movie", id: 603, seasons: -1, imdbId: "../x" }), { kind: "movie", id: 603 });
+  assert.equal(sanitizeTmdbRef({ kind: "person", id: 1 }), undefined);
+  assert.equal(sanitizeTmdbRef({ kind: "tv", id: 1.5 }), undefined);
+  assert.equal(sanitizeTmdbRef({ kind: "tv", id: 0 }), undefined);
+  assert.equal(sanitizeTmdbRef("tv:1"), undefined);
+  assert.equal(sanitizeTmdbRef(null), undefined);
 });

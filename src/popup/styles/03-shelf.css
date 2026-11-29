@@ -855,10 +855,14 @@
 
 .online-item {
   align-items: flex-start;
+}
+
+/* Only a fix-match row is not tappable: its button is the choice. */
+.online-item:not([tabindex]) {
   cursor: default;
 }
 
-.online-item:hover {
+.online-item:not([tabindex]):hover {
   background: transparent;
 }
 

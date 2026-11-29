@@ -288,3 +288,33 @@ test("trailerFor has nothing to go on without TMDB info, a known title or a toke
   assert.deepEqual(await send({ action: "trailerFor", id: "dark" }), { ok: false, error: "Add your TMDB token in Settings first." });
   assert.equal(calls.length, 0);
 });
+
+test("previewTmdb returns the title's full card and saves nothing", async () => {
+  reset();
+  const res = await send({ action: "previewTmdb", result: dark });
+  assert.equal(res.ok, true);
+  assert.equal(res.item.id, "preview:tv:70523");
+  assert.equal(res.item.title, "Dark");
+  assert.equal(res.item.type, "series");
+  assert.equal(res.item.tmdb.id, 70523);
+  assert.equal(res.item.tmdb.seasons, 3);
+  assert.deepEqual(store.trackbuddy_items, []);
+  assert.deepEqual(calls.map((c) => c.path), ["/3/tv/70523"]);
+});
+
+test("previewTmdb rejects a bad result and a missing token without calling TMDB", async () => {
+  reset();
+  assert.equal((await send({ action: "previewTmdb", result: { ...dark, kind: "person" } })).ok, false);
+  delete store.keepshelf_tmdb_token;
+  assert.equal((await send({ action: "previewTmdb", result: dark })).ok, false);
+  assert.equal(calls.length, 0);
+});
+
+test("trailerFor works for a title that isn't saved, from the TMDB info sent with it", async () => {
+  reset();
+  videos = { en: { results: [yt("trailer0001")] } };
+  const res = await send({ action: "trailerFor", id: "preview:tv:70523", tmdb: { kind: "tv", id: 70523 } });
+  assert.equal(res.ok, true);
+  assert.deepEqual(calls.map((c) => c.path), ["/3/tv/70523/videos"]);
+  assert.equal((await send({ action: "trailerFor", id: "x", tmdb: { kind: "tv", id: -1 } })).ok, false);
+});

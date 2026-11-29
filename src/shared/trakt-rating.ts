@@ -35,6 +35,24 @@ export function traktIdFromSearch(raw: unknown, kind: "movie" | "tv"): string | 
   return undefined;
 }
 
+/** The title's slug from the same search, for a link to its page on trakt.tv. */
+export function traktSlugFromSearch(raw: unknown, kind: "movie" | "tv"): string | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const key = kind === "movie" ? "movie" : "show";
+  for (const entry of raw as Array<Record<string, { ids?: { slug?: unknown } } | undefined>>) {
+    const slug = entry?.[key]?.ids?.slug;
+    if (typeof slug === "string" && /^[a-z0-9-]{1,120}$/.test(slug)) return slug;
+  }
+  return undefined;
+}
+
+export const traktPageUrl = (kind: "movie" | "tv", slug: string): string => `https://trakt.tv/${kind === "movie" ? "movies" : "shows"}/${slug}`;
+
+/** Trakt's own search, for when the title's page can't be found (no Client ID, or no match). */
+export function traktSearchUrl(title: string, year?: string): string {
+  return `https://trakt.tv/search?query=${encodeURIComponent([title, year].filter(Boolean).join(" "))}`;
+}
+
 /** A cached rating, checked when read back: `rating` null means Trakt had none. */
 export function sanitizeCachedRating(raw: unknown, now: number): { rating: TraktRating | null } | undefined {
   const r = raw as { at?: unknown; rating?: unknown } | null;

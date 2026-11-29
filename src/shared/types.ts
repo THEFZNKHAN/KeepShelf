@@ -2,7 +2,7 @@ import type { EpisodeRatings } from "./episode-ratings.js";
 import type { TraktItemState, TraktPreview, TraktStatus } from "./trakt-sync.js";
 import type { PullPreview } from "./trakt-pull.js";
 import type { TraktRating } from "./trakt-rating.js";
-import type { TmdbSearchResult } from "./tmdb-search.js";
+import type { TmdbRef, TmdbSearchResult } from "./tmdb-search.js";
 import type { KeepSettings, KeepSyncResult, KeepTarget } from "./keep-settings.js";
 
 export type MediaType = "movie" | "series" | "anime" | "book";
@@ -173,10 +173,11 @@ export type MessageAction =
   | { action: "removeTmdbMatch"; id: string }
   | { action: "refreshStaleTmdb" }
   | { action: "refreshDates"; force?: boolean }
-  | { action: "episodeRatings"; id: string; force?: boolean }
+  | { action: "episodeRatings"; id: string; tmdb?: TmdbRef; force?: boolean }
   | { action: "searchTmdb"; query: string }
   | { action: "similarTmdb"; id: string }
-  | { action: "trailerFor"; id: string }
+  | { action: "trailerFor"; id: string; tmdb?: TmdbRef }
+  | { action: "previewTmdb"; result: TmdbSearchResult }
   | { action: "addFromTmdb"; result: TmdbSearchResult }
   | { action: "setTmdbMatch"; id: string; result: TmdbSearchResult }
   | { action: "clear" }
@@ -185,7 +186,8 @@ export type MessageAction =
   | { action: "testKeepAppend"; target: KeepTarget }
   | { action: "getLastKeepResult" }
   | { action: "setStatus"; ids: string[]; status: ItemStatus }
-  | { action: "traktRating"; id: string }
+  | { action: "traktRating"; id: string; tmdb?: TmdbRef }
+  | { action: "traktPage"; tmdb: TmdbRef; title: string; year?: string }
   | { action: "traktForYou" }
   | { action: "traktStatus" }
   | { action: "traktSetClientId"; clientId: string }
@@ -221,6 +223,7 @@ export type MessageResponse =
   | { ok: true; traktPreview: TraktPreview }
   | { ok: true; traktPull: PullPreview }
   | { ok: true; traktRating: TraktRating | null }
+  | { ok: true; url: string }
   | { ok: true; settings: KeepSettings }
   | { ok: true; keep: KeepSyncResult }
   | { ok: true; lastKeepResult: { message: string; isError: boolean; at: number } | null }
