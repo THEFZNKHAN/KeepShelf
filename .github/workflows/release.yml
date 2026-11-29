@@ -94,7 +94,7 @@ jobs:
       - name: Package extension ZIP
         if: steps.guard.outputs.skip != 'true'
         run: |
-          zip -r "KeepShelf-v${{ steps.version.outputs.version }}.zip" \
+          zip -r "Kept-v${{ steps.version.outputs.version }}.zip" \
             manifest.json \
             dist/ \
             icons/ \
@@ -119,19 +119,19 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.version.outputs.version }}
-          name: "KeepShelf v${{ steps.version.outputs.version }}"
-          files: KeepShelf-v${{ steps.version.outputs.version }}.zip
+          name: "Kept v${{ steps.version.outputs.version }}"
+          files: Kept-v${{ steps.version.outputs.version }}.zip
           generate_release_notes: true
           body: |
             ## Install
 
             > No Node.js or Git required. Just download, extract, and load.
 
-            1. Download **KeepShelf-v${{ steps.version.outputs.version }}.zip** from the assets below.
+            1. Download **Kept-v${{ steps.version.outputs.version }}.zip** from the assets below.
             2. Extract the ZIP to any permanent folder on your computer.
             3. Open **chrome://extensions** in Chrome.
             4. Enable **Developer mode** (toggle in the top-right corner).
             5. Click **Load unpacked** and select the extracted folder.
-            6. Pin KeepShelf to your toolbar.
+            6. Pin Kept to your toolbar.
 
             See the [full README](https://github.com/${{ github.repository }}#quick-start) for usage instructions and Google Keep sync setup.

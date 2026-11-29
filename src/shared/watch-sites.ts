@@ -2,8 +2,8 @@ import { imdbIdFromUrl, isEnrichable, totalEpisodes } from "./tmdb.js";
 import type { SavedItem, TmdbKind } from "./types.js";
 
 /**
- * "Watch sites": places the user watches things. KeepShelf never visits them. The user pastes the address of
- * one title page, says which title on their shelf it is, and KeepShelf works out how that site's addresses are
+ * "Watch sites": places the user watches things. Kept never visits them. The user pastes the address of
+ * one title page, says which title on their shelf it is, and Kept works out how that site's addresses are
  * built (a TMDB id, an IMDb id, or the title in the path). It then builds the exact link for every other title.
  * Nothing is built in, so no site is named anywhere in this code.
  */
@@ -44,7 +44,7 @@ export interface WatchSite {
 export const WATCH_SITES_KEY = "keepshelf_watch_sites";
 export const MAX_WATCH_SITES = 10;
 
-/** What KeepShelf knows about a title that an address might contain. */
+/** What Kept knows about a title that an address might contain. */
 export interface TitleFacts {
   tmdbId?: number;
   imdbId?: string;

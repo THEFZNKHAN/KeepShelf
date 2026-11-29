@@ -8,7 +8,7 @@ import { normalizeYear } from "./year.js";
 
 const MEDIA_TYPES = new Set<MediaType>(["movie", "series", "anime", "book", "tab", "link", "note"]);
 
-export const BACKUP_APP = "KeepShelf";
+export const BACKUP_APP = "Kept";
 export const BACKUP_VERSION = 1;
 
 export function buildBackup(items: SavedItem[], settings?: SettingsBackup): string {
@@ -149,7 +149,7 @@ function isImportItem(value: unknown): value is ImportItem {
 export function fromBackupJson(text: string): ImportItem[] {
   const data = JSON.parse(text) as unknown;
   const list = Array.isArray(data) ? data : (data as { items?: unknown })?.items;
-  if (!Array.isArray(list)) throw new Error("This JSON file isn't a KeepShelf backup.");
+  if (!Array.isArray(list)) throw new Error("This JSON file isn't a Kept backup.");
   return list.filter(isImportItem).map((raw) => {
     const { id: _id, ...rest } = raw as ImportItem & { id?: string };
     const {
@@ -170,11 +170,11 @@ export function fromBackupJson(text: string): ImportItem[] {
   });
 }
 
-export type ImportSource = "KeepShelf backup" | "Letterboxd" | "Goodreads";
+export type ImportSource = "Kept backup" | "Letterboxd" | "Goodreads";
 
 export function parseImportFile(text: string, fileName: string): { source: ImportSource; items: ImportItem[] } {
   if (/\.json$/i.test(fileName) || /^\s*[[{]/.test(text)) {
-    return { source: "KeepShelf backup", items: fromBackupJson(text) };
+    return { source: "Kept backup", items: fromBackupJson(text) };
   }
   const records = toRecords(parseCsv(text));
   const columns = new Set(Object.keys(records[0] ?? {}));
@@ -184,5 +184,5 @@ export function parseImportFile(text: string, fileName: string): { source: Impor
   if (columns.has("Book Id") && columns.has("Title")) {
     return { source: "Goodreads", items: fromGoodreadsCsv(records) };
   }
-  throw new Error("Unrecognised file. Use a KeepShelf backup (.json), or a Letterboxd or Goodreads CSV export.");
+  throw new Error("Unrecognised file. Use a Kept backup (.json), or a Letterboxd or Goodreads CSV export.");
 }

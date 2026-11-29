@@ -106,7 +106,7 @@ test("a backup without settings still works, and says it has none", () => {
 });
 
 test("settings in a file are checked again when read back", () => {
-  const forged = JSON.stringify({ app: "KeepShelf", version: 1, items: [], settings: { tmdbToken: "bad", prefs: { "keepshelf.askRating": "off", "x": "y" } } });
+  const forged = JSON.stringify({ app: "Kept", version: 1, items: [], settings: { tmdbToken: "bad", prefs: { "keepshelf.askRating": "off", "x": "y" } } });
   assert.deepEqual(settingsFromBackupJson(forged), { prefs: { "keepshelf.askRating": "off" } });
 });
 

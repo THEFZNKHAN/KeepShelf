@@ -1,5 +1,5 @@
 /*
- * KeepShelf design tokens: "Mono".
+ * Kept design tokens: "Mono".
  *
  * Black and white only: the posters bring the colour, as in the Apple TV app. Dark is true black with white
  * controls; light is white with black controls. Plain grouped surfaces for content, frosted glass only for things
@@ -22,7 +22,7 @@
 }
 
 @font-face {
-  font-family: "KeepShelf Symbols";
+  font-family: "Kept Symbols";
   src: url("fonts/MaterialSymbolsRounded-subset.woff2") format("woff2");
   font-weight: 300 600;
   font-style: normal;

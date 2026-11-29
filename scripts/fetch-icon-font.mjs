@@ -1,4 +1,4 @@
-// Downloads the icon font, cut down to the icons KeepShelf uses, into src/popup/fonts/.
+// Downloads the icon font, cut down to the icons Kept uses, into src/popup/fonts/.
 // Run it by hand after adding an icon name to src/popup/icon-names.txt, then commit the new .woff2:
 //   node scripts/fetch-icon-font.mjs
 // The build never runs this; the committed file is what ships.

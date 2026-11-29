@@ -1,7 +1,7 @@
-# KeepShelf
+# Kept
 
 <p align="center">
-  <img src="icons/icon128.png" alt="KeepShelf extension icon" width="96" height="96">
+  <img src="icons/icon128.png" alt="Kept extension icon" width="96" height="96">
 </p>
 
 <p align="center">
@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/thefznkhan/KeepShelf?label=Download&color=4285F4&logo=googlechrome&logoColor=white" alt="Latest Release"></a>
+  <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/thefznkhan/Kept?label=Download&color=4285F4&logo=googlechrome&logoColor=white" alt="Latest Release"></a>
 </p>
 
 <p align="center">
@@ -71,7 +71,7 @@
 
 ## Table of contents
 
-- [Why KeepShelf exists](#why-keepshelf-exists)
+- [Why Kept exists](#why-kept-exists)
 - [Quick start](#quick-start)
 - [How it works](#how-it-works)
 - [Features](#features)
@@ -100,7 +100,7 @@
 
 ---
 
-## Why KeepShelf exists
+## Why Kept exists
 
 Someone sends you ten movie and book recommendations. The usual workflow:
 
@@ -110,11 +110,11 @@ Someone sends you ten movie and book recommendations. The usual workflow:
 4. Paste one formatted line
 5. Repeat nine more times
 
-That takes minutes per title. KeepShelf reduces it to **open popup, click Save page, done**.
+That takes minutes per title. Kept reduces it to **open popup, click Save page, done**.
 
-You stay on the page you are already on. KeepShelf reads the knowledge panel or page metadata, formats one clean line, stores it locally, and (if you enable it) pushes that line into the right Google Keep checklist in the background.
+You stay on the page you are already on. Kept reads the knowledge panel or page metadata, formats one clean line, stores it locally, and (if you enable it) pushes that line into the right Google Keep checklist in the background.
 
-Once it is on your shelf, you can rate it, tag it, track how far you are, and let KeepShelf pick what to watch tonight.
+Once it is on your shelf, you can rate it, tag it, track how far you are, and let Kept pick what to watch tonight.
 
 ---
 
@@ -124,9 +124,9 @@ Once it is on your shelf, you can rate it, tag it, track how far you are, and le
 
 Once the extension is loaded:
 
-1. Pin KeepShelf to your Chrome toolbar.
+1. Pin Kept to your Chrome toolbar.
 2. Open a movie on IMDb, an anime on MyAnimeList, a book on Goodreads, or search for anything on Google.
-3. Click the **KeepShelf icon**, then **Save page**. Or press `Alt+Shift+S` without opening the popup.
+3. Click the **Kept icon**, then **Save page**. Or press `Alt+Shift+S` without opening the popup.
 4. Your item appears on the shelf immediately.
 
 Want automatic Keep sync? Jump to [Google Keep sync](#google-keep-sync).
@@ -149,7 +149,7 @@ flowchart LR
   organise --> insights[Pick what's next, view stats]
 ```
 
-1. **Detect:** KeepShelf runs on supported pages and reads title, year, runtime or seasons, author and ratings.
+1. **Detect:** Kept runs on supported pages and reads title, year, runtime or seasons, author and ratings.
 2. **Parse:** metadata comes from page JSON-LD, knowledge panels or the DOM.
 3. **Save:** duplicates are detected and skipped. Near-duplicates are flagged.
 4. **Sync:** if Keep sync is on, the formatted line is appended to the matching Google Keep checklist in the background.
@@ -160,7 +160,7 @@ flowchart LR
 
 ### Save in one click
 
-Click **Save page** in the popup, press `Alt+Shift+S`, or right-click a page, link or selected text and choose **Save … to KeepShelf**. The toolbar badge shows `+` when a page can be saved and `✓` when it is already on your shelf.
+Click **Save page** in the popup, press `Alt+Shift+S`, or right-click a page, link or selected text and choose **Save … to Kept**. The toolbar badge shows `+` when a page can be saved and `✓` when it is already on your shelf.
 
 | Type | What gets captured |
 |------|--------------------|
@@ -188,17 +188,17 @@ The search box on the **Media** tab filters your shelf as you type. When what yo
 
 - Anything already on your shelf says **On shelf** instead of Add, so you can't add it twice.
 - Descriptions are cut to two lines; rest the pointer on a result to read all of it.
-- Results are movies, series and anime. TMDB doesn't label anime, so KeepShelf files a Japanese animated title as **Anime** and everything else as a movie or a series. If one is wrong, change its type in **Edit**.
+- Results are movies, series and anime. TMDB doesn't label anime, so Kept files a Japanese animated title as **Anime** and everything else as a movie or a series. If one is wrong, change its type in **Edit**.
 - It needs your [TMDB token](#tmdb-info). Without one the row tells you to add it in Settings.
 - **Settings > TMDB > Search TMDB from the search box** chooses how it behaves:
   - **Show a "Search TMDB" row** (the default): nothing is sent until you tap the row.
-  - **Also search by itself when nothing matches**: if at least three letters match nothing on your shelf, KeepShelf searches TMDB a moment after you stop typing. Words are only sent in this case.
+  - **Also search by itself when nothing matches**: if at least three letters match nothing on your shelf, Kept searches TMDB a moment after you stop typing. Words are only sent in this case.
   - **Off**: the row never appears and nothing is sent.
 - The Books and Tabs tabs don't search online.
 
 ### Trailer
 
-Press **Trailer** on the card of any title that has TMDB info and its trailer opens on YouTube in a new tab. KeepShelf picks a trailer over a teaser over other clips, an official one over a fan upload, and the newest. It looks for English trailers first, then in the common film languages, so a Hindi or Korean film finds its own. If TMDB has no usable video the button says **No trailer on TMDB** for a moment. Nothing is embedded or stored: it asks TMDB when you press the button, and only a YouTube address that passed a check is ever opened. It needs your TMDB token.
+Press **Trailer** on the card of any title that has TMDB info and its trailer opens on YouTube in a new tab. Kept picks a trailer over a teaser over other clips, an official one over a fan upload, and the newest. It looks for English trailers first, then in the common film languages, so a Hindi or Korean film finds its own. If TMDB has no usable video the button says **No trailer on TMDB** for a moment. Nothing is embedded or stored: it asks TMDB when you press the button, and only a YouTube address that passed a check is ever opened. It needs your TMDB token.
 
 ### More like this
 
@@ -225,7 +225,7 @@ Deleted something by mistake, or merged the wrong duplicates? An **Undo** button
 ### Find things fast
 
 - **Search** across title, author, genre, URL, notes, tags, lists and your reviews
-- **Filter** by type, status, tag and list. KeepShelf opens with watched items hidden (see [Default view](#default-view-hide-what-youve-watched))
+- **Filter** by type, status, tag and list. Kept opens with watched items hidden (see [Default view](#default-view-hide-what-youve-watched))
 - **Sort** by newest, oldest, title, year, source rating or your own rating
 - **Poster and cover thumbnails** next to each item. **Tap a row** to open a card with everything about it: the full description, your status, rating, tags and review, a **Watch** button for each [watch site](#watch-sites) you added, and **Open page** to jump back to where you saved it. Only the tick box selects a row. Hovering a row still shows a short preview
 
@@ -248,11 +248,11 @@ Optionally append every save to your own Google Keep checklists. No Google Cloud
 
 ### Sync to Trakt
 
-Connect your own Trakt account and KeepShelf sends what you watch, episode progress, your ratings and (if you like) your To watch list, as you make changes. See [Trakt sync](#trakt-sync).
+Connect your own Trakt account and Kept sends what you watch, episode progress, your ratings and (if you like) your To watch list, as you make changes. See [Trakt sync](#trakt-sync).
 
 ### Backup, import and export
 
-Export your whole shelf as JSON (optionally with your settings), import a KeepShelf backup, or bring in a Letterboxd or Goodreads export. You can also export for Letterboxd or Trakt. See [Backup and import](#backup-and-import).
+Export your whole shelf as JSON (optionally with your settings), import a Kept backup, or bring in a Letterboxd or Goodreads export. You can also export for Letterboxd or Trakt. See [Backup and import](#backup-and-import).
 
 ### Change many at once
 
@@ -287,10 +287,10 @@ For series, anime and books you can also record progress, such as episodes done 
 
 ### Default view: hide what you've watched
 
-KeepShelf opens on **Not watched**: what is still to watch or in progress. Watched and dropped items stay out of the way, so the list is what you actually want to pick from. (On Books it is "Not read", on Tabs it is "To do".)
+Kept opens on **Not watched**: what is still to watch or in progress. Watched and dropped items stay out of the way, so the list is what you actually want to pick from. (On Books it is "Not read", on Tabs it is "To do".)
 
 - **Searching looks at everything.** While there is something in the search box, the status filter steps aside (the status box shows **All** and is greyed out), so a title is found whether it is to watch, in progress, watched or dropped. Clear the box and your status choice, or the default view, is back.
-- To see everything for a while, open the filter button next to the search box and pick **All** in the status list. The next time you open KeepShelf it is back to the default view.
+- To see everything for a while, open the filter button next to the search box and pick **All** in the status list. The next time you open Kept it is back to the default view.
 - The status dropdown has **All**, **Not watched**, **To watch**, **In progress**, **Watched** and **Dropped**, so you can look at any one of them.
 - In **Settings > Shelf & views**, **Start on** chooses between **My default view** and **Where I left off** (the tab, type, status and list you last used). **Default view** chooses **Hide watched and dropped** or **Show everything**. Search and tag filters always start empty.
 
@@ -337,7 +337,7 @@ To set any of this, open an item's **Edit** dialog and use the **Your shelf** se
 
 ### Pick something for me
 
-Can't decide? Click the **dice** button in the toolbar. KeepShelf suggests one item from whatever you are currently looking at (tab, type, tag, list and search all apply).
+Can't decide? Click the **dice** button in the toolbar. Kept suggests one item from whatever you are currently looking at (tab, type, tag, list and search all apply).
 
 - It picks from your **planned** items. If you have none, it suggests something already **in progress**. Finished and dropped items are never suggested.
 - **Pick another** draws again without repeating the last suggestion.
@@ -353,7 +353,7 @@ Tip: you can still filter to a tag like `weekend` first to narrow the pool.
 
 ### Duplicates
 
-Open **Settings, then Duplicates, then Find duplicates**. KeepShelf groups titles that look like the same thing saved twice. It matches on normalised titles (ignoring case, accents, punctuation, a leading "The" and bracketed qualifiers), and it will not match items with years more than a year apart or books by different authors.
+Open **Settings, then Duplicates, then Find duplicates**. Kept groups titles that look like the same thing saved twice. It matches on normalised titles (ignoring case, accents, punctuation, a leading "The" and bracketed qualifiers), and it will not match items with years more than a year apart or books by different authors.
 
 For each group, choose the entry to keep and click **Keep selected, merge rest**. Tags, rating, review, list and progress from the others are merged into it, and the most advanced status wins. Click **Not duplicates** to dismiss a group.
 
@@ -377,7 +377,7 @@ Hover or focus any bar for exact numbers, or expand **View as table**.
 **Set it up**
 1. Create a free account at themoviedb.org and request an API key under **Settings, API**.
 2. Copy the **API Read Access Token** (a long string starting with `eyJ`). The 32-character API key also works.
-3. In KeepShelf, open **Settings > TMDB**, paste it, click **Save**, then **Test**.
+3. In Kept, open **Settings > TMDB**, paste it, click **Save**, then **Test**.
 4. Click **Fetch info for my shelf** to fill in what you already saved.
 
 **What you get** for movies, series and anime, filled in for you:
@@ -393,12 +393,12 @@ Anything the page itself provided wins over TMDB, and anything you type wins ove
 
 **How matching works**
 - Pages from IMDb (and any item whose source URL has an IMDb id) match exactly.
-- Everything else is searched by title and year. KeepShelf only accepts a close title match and would rather show no match than a wrong one.
+- Everything else is searched by title and year. Kept only accepts a close title match and would rather show no match than a wrong one.
 - If a match is wrong, open the item's **Edit** dialog and click **Wrong match? Remove**. It won't be looked up again unless you click **Fetch info**.
 
 **Good to know**
 - Titles are sent to TMDB to look them up. Nothing else is, and your token never leaves your browser except in requests to TMDB. When you search from the search box, the words you typed are sent too, and only when you ask (see [Search TMDB](#search-tmdb-from-the-search-box)).
-- TMDB's terms limit how long its data may be kept, so KeepShelf refreshes it after about 5 months and drops it after 6. Backups follow the same rule.
+- TMDB's terms limit how long its data may be kept, so Kept refreshes it after about 5 months and drops it after 6. Backups follow the same rule.
 - The IMDb, Letterboxd and other ratings still come from the page you saved. TMDB's rating is shown separately as `TMDB 8.4`.
 - [Episode ratings](#episode-ratings) are fetched only when you open the grid, kept in memory for that browser session and never saved with your shelf or in backups.
 
@@ -418,13 +418,13 @@ Get a desktop notification when something on your shelf is about to come out. It
 **What you get**
 - A notification when a **series** you haven't finished has an episode airing **today or tomorrow**, naming the season and episode, such as `Severance: S2 E5 tomorrow`.
 - A notification when a **movie** on your shelf is released today or tomorrow, such as `Dune: out today`.
-- Several releases at once are grouped into one notification. Clicking it opens KeepShelf.
+- Several releases at once are grouped into one notification. Clicking it opens Kept.
 - **New seasons of shows you've finished** are announced too, as `Severance: new season, S3 E1 tomorrow`, and listed on **Coming up** with "New season" under the title. This is its own switch under Release reminders (**New seasons of shows I've finished**, on by default). It only counts a season the show didn't have when you finished it, so the last episodes of a season you already watched are not announced as new.
 - Other items you have marked **Watched**, and anything **Dropped**, are never announced, and each release is announced **only once**. A new episode of the same show gets its own reminder.
 
 **How it works**
-- To tell a new season from an old one, KeepShelf remembers how many seasons a series had when you finished it. A season that is only announced doesn't count as one you finished: if its premiere is already scheduled when you mark the show finished (or when an older finished show is first checked), the seasons before that premiere are the ones you finished, so that season is announced when it comes. A season that is already airing counts as seen. Finish a show again later and the number is updated.
-- KeepShelf checks a few times a day (every 6 hours, so a computer that was asleep still catches up). It reads the dates it already has and refreshes dates that may have moved: airing series whose next date has passed or is unknown, and movies not yet released. Each item is looked up at most about once a week, and a check makes at most 25 requests, with what is airing now first and finished shows after it. Finished shows that have ended or been cancelled are never looked up.
+- To tell a new season from an old one, Kept remembers how many seasons a series had when you finished it. A season that is only announced doesn't count as one you finished: if its premiere is already scheduled when you mark the show finished (or when an older finished show is first checked), the seasons before that premiere are the ones you finished, so that season is announced when it comes. A season that is already airing counts as seen. Finish a show again later and the number is updated.
+- Kept checks a few times a day (every 6 hours, so a computer that was asleep still catches up). It reads the dates it already has and refreshes dates that may have moved: airing series whose next date has passed or is unknown, and movies not yet released. Each item is looked up at most about once a week, and a check makes at most 25 requests, with what is airing now first and finished shows after it. Finished shows that have ended or been cancelled are never looked up.
 - If TMDB can't be reached, reminders still work from the dates already saved.
 - Only titles are sent to TMDB, as with the rest of TMDB info. Nothing else leaves your browser.
 
@@ -436,12 +436,12 @@ Get a desktop notification when something on your shelf is about to come out. It
 
 The **calendar** button in the header opens **Coming up**: what is airing or releasing in the **next 2 weeks** (or **1 month** or **3 months**, picked with the buttons at the top and remembered) for titles you haven't finished, grouped by day (**Today**, **Tomorrow**, then the date). Each row shows the poster, the title, and **S2 E6** for an episode or **Release** for a movie. Tap a row to open that title's card.
 
-Above the days, **New seasons of shows you finished** lists every series marked Done that has a season you haven't watched: **S3 out now** (or **S3–S4 out now**) for seasons already out, **S3 airing now**, **S3 on 12 Dec** for a premiere date, or **S3 announced** when TMDB has the season but no date. Out-now seasons come first, then the nearest premiere. It works from what KeepShelf last fetched from TMDB, so use **Check for new dates** to refresh. A show finished before KeepShelf recorded its season count is compared from the first check on, so a season that was already out then isn't listed.
+Above the days, **New seasons of shows you finished** lists every series marked Done that has a season you haven't watched: **S3 out now** (or **S3–S4 out now**) for seasons already out, **S3 airing now**, **S3 on 12 Dec** for a premiere date, or **S3 announced** when TMDB has the season but no date. Out-now seasons come first, then the nearest premiere. It works from what Kept last fetched from TMDB, so use **Check for new dates** to refresh. A show finished before Kept recorded its season count is compared from the first check on, so a season that was already out then isn't listed.
 
 - It works without turning on reminders, but it needs your [TMDB token](#tmdb-info) and fetched info, because the dates come from TMDB.
 - Opening it quietly looks up new dates for titles whose saved dates may be out of date (the same rule reminders use, so each title is looked up about once a week at most), then redraws. If TMDB can't be reached it shows the dates already saved. It never sends a notification.
 - **Watched** and **Dropped** titles are left out, and so is anything TMDB has no date for. Between seasons a series has no next date.
-- **Streaming dates for movies.** For a movie, TMDB also knows when it reaches streaming and online stores (its "digital" release). A movie that is out in cinemas but not yet on streaming gets its own **Streaming** row on that day, and a movie still to come out says **Streaming 9 Dec** under its title. A film released straight to streaming has a single **Streaming** row. KeepShelf uses your browser's country first (for example India for `en-IN`) and falls back to the US, so the date is the one for where you are when TMDB has it; hover the pill to see which country. TMDB often has no streaming date until it is close, and it does not say which service.
+- **Streaming dates for movies.** For a movie, TMDB also knows when it reaches streaming and online stores (its "digital" release). A movie that is out in cinemas but not yet on streaming gets its own **Streaming** row on that day, and a movie still to come out says **Streaming 9 Dec** under its title. A film released straight to streaming has a single **Streaming** row. Kept uses your browser's country first (for example India for `en-IN`) and falls back to the US, so the date is the one for where you are when TMDB has it; hover the pill to see which country. TMDB often has no streaming date until it is close, and it does not say which service.
 - **Movies and streaming** lists every movie you haven't watched that is unreleased or came out in the last five months, with where it stands: **On streaming** (since a date), a later streaming date, **No date** (TMDB has none yet) or **Not checked** (tap Check for new dates). It opens by itself when no streaming date is in the list above, so you can see why.
 - **No date yet** lists the shows you follow that TMDB says are still airing but gives no next episode date for (or whose saved date has passed). A long-running show such as a weekly anime often has none until the episode is close, so it can be missing from the dated list for that reason. The list opens by itself when it is all there is.
 - **Check for new dates** looks up dates right now for those shows, ignoring the once-a-week limit, and says how many still have none.
@@ -465,15 +465,15 @@ Above the days, **New seasons of shows you finished** lists every series marked 
 Anything the page gave you wins over Open Library, and anything you type wins over both. Your saved publication year is never overwritten, because Open Library reports when a book was *first* published.
 
 **How matching works**
-- Books are searched by **title and author**. A book is only matched if the author agrees and the title is a close match, so KeepShelf shows nothing rather than the wrong book. Items with no author are only matched when the title is unambiguous.
+- Books are searched by **title and author**. A book is only matched if the author agrees and the title is a close match, so Kept shows nothing rather than the wrong book. Items with no author are only matched when the title is unambiguous.
 - If a match is wrong, open the book's **Edit** dialog and click **Wrong match? Remove**. It won't be looked up again unless you click **Fetch info**.
 - Some books simply aren't in the catalogue (a manga volume, for example), and they stay as they are.
 
 **Good to know**
 - Book titles and authors are sent to `openlibrary.org` to look them up, and nothing else is. That is why it is off by default.
-- Open Library asks clients to stay at about one request per second, and each book needs two, so KeepShelf paces itself. A big shelf takes a little while, and a short batch of four books takes around ten seconds.
+- Open Library asks clients to stay at about one request per second, and each book needs two, so Kept paces itself. A big shelf takes a little while, and a short batch of four books takes around ten seconds.
 - The community ratings come from a smaller group than Goodreads, so they are labelled `OL` and shown beside the rating from the page you saved from.
-- Subjects are crowdsourced, so KeepShelf keeps the first few, tidies them up and drops catalogue labels, but an odd one can still slip through. Edit the tags if one bothers you.
+- Subjects are crowdsourced, so Kept keeps the first few, tidies them up and drops catalogue labels, but an odd one can still slip through. Edit the tags if one bothers you.
 
 *Book data from Open Library (openlibrary.org).*
 
@@ -495,14 +495,14 @@ Anything the page gave you wins over Open Library, and anything you type wins ov
 
 ### Watch sites
 
-KeepShelf can add a **play button** to each title that opens its exact page on a site where you watch. It is optional and **nothing is included by default**: you add your own sites in **Settings > Watch sites**. KeepShelf never visits or reads those sites. It only builds the link.
+Kept can add a **play button** to each title that opens its exact page on a site where you watch. It is optional and **nothing is included by default**: you add your own sites in **Settings > Watch sites**. Kept never visits or reads those sites. It only builds the link.
 
 To add one:
 
 1. Open any title's page on the site and copy the address.
 2. In **Watch sites**, paste it and pick which title on your shelf it is for.
 3. Optionally paste a page for the other kind (a series if the first was a movie, or the other way round), because many sites use a different address for each. Without it, only the kind you gave gets a button.
-4. Click **Add this site**. KeepShelf works out what the address contains (a TMDB id, an IMDb id, or the title and year) and uses that for every other title.
+4. Click **Add this site**. Kept works out what the address contains (a TMDB id, an IMDb id, or the title and year) and uses that for every other title.
 
 Notes:
 - Sites that use a TMDB id need your [TMDB token](#tmdb-info) and fetched info for the title. Sites that use an IMDb id work for titles saved from IMDb even without a token.
@@ -544,7 +544,7 @@ Anything not on the supported-sources list can still be saved this way.
 
 ## Output format
 
-Every saved item becomes one line. These are the formats KeepShelf produces, and what the copy icon and Keep sync use:
+Every saved item becomes one line. These are the formats Kept produces, and what the copy icon and Keep sync use:
 
 ```
 The Dark Knight (2008) | 2h 32m | IMDb 9.0
@@ -568,11 +568,11 @@ Your own tags, rating, status and progress are not part of the line, so Keep and
 ### Option A: Download a release (recommended)
 
 1. Go to the [**Releases page**](../../releases/latest).
-2. Download `KeepShelf-vX.X.X.zip` from the Assets section.
+2. Download `Kept-vX.X.X.zip` from the Assets section.
 3. Extract it to a permanent folder (do not delete it after loading).
 4. Open `chrome://extensions` and enable **Developer mode** (top right).
 5. Click **Load unpacked** and select the extracted folder.
-6. Pin KeepShelf to your toolbar.
+6. Pin Kept to your toolbar.
 
 No Node.js, Git or terminal required.
 
@@ -581,8 +581,8 @@ No Node.js, Git or terminal required.
 **Requirements:** Chrome or another Chromium browser (Edge, Brave, Arc, Vivaldi), [Node.js](https://nodejs.org/) 18 or newer, and [Git](https://git-scm.com/).
 
 ```bash
-git clone https://github.com/thefznkhan/KeepShelf.git
-cd KeepShelf
+git clone https://github.com/thefznkhan/Kept.git
+cd Kept
 npm install
 npm run build
 ```
@@ -598,7 +598,7 @@ npm install     # only if dependencies changed
 npm run build
 ```
 
-Then click **Reload** on the KeepShelf card at `chrome://extensions`.
+Then click **Reload** on the Kept card at `chrome://extensions`.
 
 ---
 
@@ -607,7 +607,7 @@ Then click **Reload** on the KeepShelf card at `chrome://extensions`.
 ### Save a title
 
 1. Open a supported page.
-2. Click the KeepShelf icon, then **Save page** (or **Save book** on the Books tab). Or use `Alt+Shift+S`, or right-click the page.
+2. Click the Kept icon, then **Save page** (or **Save book** on the Books tab). Or use `Alt+Shift+S`, or right-click the page.
 3. The item appears on your shelf.
 
 ### Rate, tag and track it
@@ -658,7 +658,7 @@ Then click **Reload** on the KeepShelf card at `chrome://extensions`.
 
 ## Google Keep sync
 
-KeepShelf can append each saved line into Google Keep **checklist notes**. It works with a personal Google account and needs no OAuth app or Google Cloud project.
+Kept can append each saved line into Google Keep **checklist notes**. It works with a personal Google account and needs no OAuth app or Google Cloud project.
 
 ### Step 1: Create Keep list notes
 
@@ -682,7 +682,7 @@ https://keep.google.com/#LIST/your-long-list-id-here
 
 The list ID is usually 40+ characters. If Settings shows **URL looks incomplete**, paste the full URL again from the address bar.
 
-### Step 3: Link them in KeepShelf
+### Step 3: Link them in Kept
 
 Open **Settings**, paste the URL into the matching field, turn on the toggle, click **Save**, then **Test**. A test line is added to the note.
 
@@ -690,7 +690,7 @@ Open **Settings**, paste the URL into the matching field, turn on the toggle, cl
 
 | Step | Behaviour |
 |------|-----------|
-| Local save | The item is stored in KeepShelf first, always |
+| Local save | The item is stored in Kept first, always |
 | Routing | Movies, series and anime go to the Media note, books to the Books note, tabs, links and notes to the Tabs note |
 | Background sync | Keep opens in a hidden tab, so you stay on your current page |
 | Duplicate skip | Identical lines are not added twice |
@@ -699,7 +699,7 @@ Open **Settings**, paste the URL into the matching field, turn on the toggle, cl
 
 ### Why the debugger permission?
 
-Google Keep only persists list items entered through trusted browser input. KeepShelf briefly uses Chrome's debugger API to deliver that trusted keystroke so your lines survive after the note is closed. You may see a short banner, **"KeepShelf started debugging this browser"**, which disappears when sync finishes.
+Google Keep only persists list items entered through trusted browser input. Kept briefly uses Chrome's debugger API to deliver that trusted keystroke so your lines survive after the note is closed. You may see a short banner, **"Kept started debugging this browser"**, which disappears when sync finishes.
 
 ---
 
@@ -709,10 +709,10 @@ Send your watching to your own [Trakt](https://trakt.tv) account. It's off until
 
 ### Set it up (once)
 
-1. At **developer.trakt.tv**, sign in and open **My Apps → Create app**. Keep it a **Development** app (only you and up to 16 people you invite can sign in, which is all KeepShelf needs). Trakt gives it a **Client ID** and no client secret: it signs in with PKCE, so none is needed.
-2. In KeepShelf, open **Settings → Trakt**, paste the Client ID and press **Save**.
+1. At **developer.trakt.tv**, sign in and open **My Apps → Create app**. Keep it a **Development** app (only you and up to 16 people you invite can sign in, which is all Kept needs). Trakt gives it a **Client ID** and no client secret: it signs in with PKCE, so none is needed.
+2. In Kept, open **Settings → Trakt**, paste the Client ID and press **Save**.
 3. Copy the **Redirect URI** shown there (it looks like `https://<your extension id>.chromiumapp.org/trakt`) and add it to your app's Redirect URIs on Trakt. It must match exactly. It depends on your install, so copy it from Settings rather than from here.
-4. Press **Connect to Trakt** and approve KeepShelf in the Trakt window. Trakt always shows its sign-in page, so check the account name before approving. Reopen Settings if the popup closed meanwhile.
+4. Press **Connect to Trakt** and approve Kept in the Trakt window. Trakt always shows its sign-in page, so check the account name before approving. Reopen Settings if the popup closed meanwhile.
 5. Press **Preview what will be sent**. It only reads from Trakt and lists every title that would go, with its episodes, rating and watchlist change. Nothing is written.
 6. Press **Send everything now** once.
 
@@ -722,15 +722,15 @@ Send your watching to your own [Trakt](https://trakt.tv) account. It's off until
 - **Ratings** (the same 1 to 10 scale), including changes and removals.
 - **To watch** titles go to your Trakt watchlist if you switch on **Sync my To watch list**, and come off it when you start them or drop them.
 
-The first **Send everything** reads what Trakt already has, so nothing already in your history is sent a second time (Trakt records every play it is sent). A title you have already rated on Trakt keeps Trakt's rating; only titles without one get your KeepShelf rating, and the preview lists any that differ. Past watches are dated by each episode's air date, and a movie by the day you marked it finished here. After that, with **Send changes automatically** on, each change goes within a few seconds and is dated now.
+The first **Send everything** reads what Trakt already has, so nothing already in your history is sent a second time (Trakt records every play it is sent). A title you have already rated on Trakt keeps Trakt's rating; only titles without one get your Kept rating, and the preview lists any that differ. Past watches are dated by each episode's air date, and a movie by the day you marked it finished here. After that, with **Send changes automatically** on, each change goes within a few seconds and is dated now.
 
-Nothing is ever removed from your Trakt history: unmarking an episode here leaves Trakt as it is, and marking it again doesn't add a second play. Titles Trakt couldn't match are listed under **Not matched on Trakt**. Long anime are sometimes numbered differently on TMDB and Trakt; when Trakt already has at least as many episodes of a show, KeepShelf leaves it alone rather than guess.
+Nothing is ever removed from your Trakt history: unmarking an episode here leaves Trakt as it is, and marking it again doesn't add a second play. Titles Trakt couldn't match are listed under **Not matched on Trakt**. Long anime are sometimes numbered differently on TMDB and Trakt; when Trakt already has at least as many episodes of a show, Kept leaves it alone rather than guess.
 
 ### Trakt state on cards, and Fix match
 
 While connected, a title's card shows where it stands with Trakt: **On Trakt**, **Waiting to send**, **Needs TMDB info for Trakt**, or **Not matched on Trakt · Fix match**. The shelf rows stay quiet, except for a small warning mark on a title Trakt couldn't match.
 
-**Fix match** (also **Pick a different match** in Edit, for any title with TMDB info) lists TMDB's titles of that name; **Use this** replaces the match. Before anything is sent for the new match, KeepShelf reads what Trakt already has for it, so a title you fixed by hand on Trakt isn't sent a second time.
+**Fix match** (also **Pick a different match** in Edit, for any title with TMDB info) lists TMDB's titles of that name; **Use this** replaces the match. Before anything is sent for the new match, Kept reads what Trakt already has for it, so a title you fixed by hand on Trakt isn't sent a second time.
 
 ### Trakt suggestions
 
@@ -748,16 +748,16 @@ With a Trakt Client ID saved (signing in isn't needed), a title's card shows Tra
 **Get from Trakt** brings your Trakt library onto the shelf: watched movies, episode progress, ratings, your watchlist and your lists. It first shows what would change ("2 titles updated, 3 added…"), and only **Apply to my shelf** changes anything.
 
 - The side with more watched wins: progress only moves forward, a movie watched on Trakt becomes Done, a show watched to the end becomes Done, and a finished show with a newer season started on Trakt goes back to In progress.
-- A rating you set in KeepShelf is kept; Trakt's fills in where you have none.
+- A rating you set in Kept is kept; Trakt's fills in where you have none.
 - Titles that aren't on the shelf are added (with TMDB info when your token is set): watched ones as Done or In progress, your Trakt watchlist as To watch. Trakt's anime are filed as anime.
 - Your personal Trakt lists come in as **tags**: each list becomes a tag such as `trakt: favourites` on the titles in it (an episode or season on a list tags its show), so a title can carry several. A listed title that isn't on the shelf is added as To watch. Tags are only ever added: taking a title off a Trakt list doesn't remove the tag.
 - Everything that came from Trakt is recorded as already sent, so it is never sent back as a second play.
 
 To have this happen by itself, set **Get changes from Trakt** to **Every hour**, **Every 6 hours** or **Once a day** (it's **Off** by default). Each check first asks Trakt when your account last changed; when nothing has, that one request is all it costs. When something has, it applies the changes with the same rules, without a preview, and reads only the shows watched since the last check. The card shows when it last checked and what it found.
 
-**Disconnect** signs KeepShelf out on Trakt too and forgets what was sent, so a different account starts fresh. A free Trakt account has limits (usually the watchlist); when one is full KeepShelf stops and says so.
+**Disconnect** signs Kept out on Trakt too and forgets what was sent, so a different account starts fresh. A free Trakt account has limits (usually the watchlist); when one is full Kept stops and says so.
 
-KeepShelf uses Trakt but is not endorsed or certified by Trakt.
+Kept uses Trakt but is not endorsed or certified by Trakt.
 
 ---
 
@@ -768,25 +768,25 @@ Your shelf lives only in this browser, so export a backup now and then.
 - **Export backup** (Settings) downloads everything as JSON, including tags, lists, ratings, reviews, status and progress (per season too).
 - **Include my settings** (on by default, next to the export button) also saves your TMDB token, Keep links, watch sites, your Trakt app (its Client ID and the Trakt switches, but never the sign-in, so you press **Connect** again after restoring), the reminders and book-info switches, and your other preferences. **The file then contains your TMDB token, so keep it private**; turn the switch off to export only your shelf.
 - **Import** accepts:
-  - a **KeepShelf backup** (`.json`)
+  - a **Kept backup** (`.json`)
   - a **Letterboxd** export CSV (watchlist, watched, diary or ratings)
   - a **Goodreads** library export CSV
 - Items already on your shelf are skipped, and imported items are not sent to Keep.
-- If a backup has settings, KeepShelf asks **"Restore your settings?"** and lists what is in it. **Restore settings** replaces the ones you have now; **Skip** imports only the items. Older backups have no settings and import as before.
+- If a backup has settings, Kept asks **"Restore your settings?"** and lists what is in it. **Restore settings** replaces the ones you have now; **Skip** imports only the items. Older backups have no settings and import as before.
 - Letterboxd and Goodreads imports mark watched and read items as finished.
 
 ### Export for Letterboxd and Trakt
 
 Under **Backup & import**, **For Letterboxd** and **For Trakt** write your shelf as CSV files those services can import. Each shows exactly what went in and what was left out.
 
-- **For Letterboxd** (films only, [letterboxd.com/import](https://letterboxd.com/import/)) downloads two files: **watched** (films you have watched, with the date you finished them, your rating as 0.5 to 5 stars, your review and your tags) and **watchlist** (films still to watch or in progress). Letterboxd has no TV, so series and anime series are left out, and films you dropped are skipped. Films are matched by their TMDB and IMDb ids when KeepShelf has them, so [fetch info for your shelf](#tmdb-info) first for the best matching.
+- **For Letterboxd** (films only, [letterboxd.com/import](https://letterboxd.com/import/)) downloads two files: **watched** (films you have watched, with the date you finished them, your rating as 0.5 to 5 stars, your review and your tags) and **watchlist** (films still to watch or in progress). Letterboxd has no TV, so series and anime series are left out, and films you dropped are skipped. Films are matched by their TMDB and IMDb ids when Kept has them, so [fetch info for your shelf](#tmdb-info) first for the best matching.
 - **For Trakt** downloads one file with films, series and anime: watched titles carry their watched date and your rating (1 to 10), and everything else goes on the watchlist. Only titles with an IMDb id saved are included, because a bare number can match the wrong title on Trakt; the rest are counted as left out (fetch info first). A series you are partway through goes on the watchlist, because a CSV can't say which episodes you have seen. Dropped titles are skipped.
 - Trakt's importer is not officially documented and has changed before, so try it with the file first and check the result on Trakt. Imports can be undone from your Trakt settings.
 - Nothing is sent anywhere: the files are written in your browser and saved through the normal download. Text you wrote (titles, reviews, tags) that starts with `=`, `+`, `-` or `@` gets a leading apostrophe so a spreadsheet never runs it as a formula.
 
 ### Add titles from a pasted list
 
-Under **Backup & import**, **Add titles from a pasted list** takes lines like the ones KeepShelf's copy icon writes, or a Keep checklist:
+Under **Backup & import**, **Add titles from a pasted list** takes lines like the ones Kept's copy icon writes, or a Keep checklist:
 
 ```
 Drishyam (2015) | 2h 43m | IMDb 8.2
@@ -817,9 +817,9 @@ Importing from a file picker opens Settings in a full tab, because Chrome closes
 | Your watched history, ratings and watchlist | Your Trakt account (only when Trakt sync is connected) |
 | Fetched book info (pages, genres, description, rating) | `chrome.storage.local` (your device only) |
 
-KeepShelf has no server of its own and does not collect your data. It only talks to services you switch on: Keep sync talks to `keep.google.com` inside your signed-in browser session, TMDB lookups (including the background date checks for release reminders) send item titles (and IMDb ids) to `api.themoviedb.org` using your own token, book info sends book titles and authors to `openlibrary.org`, and Trakt sync sends the TMDB and IMDb ids of titles you watch or rate, with dates and ratings, to `api.trakt.tv` (signing in goes through `auth.trakt.tv`). Posters and covers load directly from the source site's, TMDB's or Open Library's image server, without a referrer.
+Kept has no server of its own and does not collect your data. It only talks to services you switch on: Keep sync talks to `keep.google.com` inside your signed-in browser session, TMDB lookups (including the background date checks for release reminders) send item titles (and IMDb ids) to `api.themoviedb.org` using your own token, book info sends book titles and authors to `openlibrary.org`, and Trakt sync sends the TMDB and IMDb ids of titles you watch or rate, with dates and ratings, to `api.trakt.tv` (signing in goes through `auth.trakt.tv`). Posters and covers load directly from the source site's, TMDB's or Open Library's image server, without a referrer.
 
-Uninstalling the extension removes all local shelf data. KeepShelf only ever appends lines to your Keep notes. It never edits or deletes them.
+Uninstalling the extension removes all local shelf data. Kept only ever appends lines to your Keep notes. It never edits or deletes them.
 
 ---
 
@@ -831,7 +831,7 @@ Uninstalling the extension removes all local shelf data. KeepShelf only ever app
 | `tabs` | Read the current tab's URL and title; find or open Keep note tabs for sync |
 | `scripting` | Run the Keep append script inside your Keep tab |
 | `debugger` | Send trusted text input so Keep persists list items reliably |
-| `contextMenus` | Add the right-click **Save … to KeepShelf** entries |
+| `contextMenus` | Add the right-click **Save … to Kept** entries |
 | `alarms` | Run the release-reminder check a few times a day, and the automatic Trakt check (each only active once you turn it on) |
 | `notifications` | Show the release-reminder notification |
 | `identity` | Open Trakt's sign-in window and receive its answer (only when you press Connect) |
@@ -885,7 +885,7 @@ For the full developer guide, including setup, icon generation, adding a new sit
 
 ## FAQ
 
-**Does KeepShelf work without Google Keep?**
+**Does Kept work without Google Keep?**
 
 Yes. The local shelf is fully independent. Keep sync is optional and off by default.
 
@@ -899,7 +899,7 @@ No. Open Library needs neither. You only switch it on in Settings.
 
 **Do I need TMDB?**
 
-No. It is optional. Without a token KeepShelf works exactly as before.
+No. It is optional. Without a token Kept works exactly as before.
 
 **Do I need TMDB for release reminders?**
 
@@ -919,7 +919,7 @@ No. Only the formatted line is sent to Keep. Everything personal stays on your s
 
 **Why does Letterboxd show a different number than IMDb?**
 
-Letterboxd uses a community score on a roughly 5-point scale (`LB 4.23`), IMDb a 10-point scale (`IMDb 8.8`). KeepShelf labels the source so you can tell them apart. Sorting by source rating normalises them to a common scale.
+Letterboxd uses a community score on a roughly 5-point scale (`LB 4.23`), IMDb a 10-point scale (`IMDb 8.8`). Kept labels the source so you can tell them apart. Sorting by source rating normalises them to a common scale.
 
 **How is "My rating" different from the rating on the row?**
 
@@ -939,7 +939,7 @@ Export a backup in Settings and import it on the other machine.
 
 **Does this work on Firefox?**
 
-KeepShelf targets Chromium Manifest V3. Firefox would need a separate port.
+Kept targets Chromium Manifest V3. Firefox would need a separate port.
 
 **Is there a Chrome Web Store listing?**
 

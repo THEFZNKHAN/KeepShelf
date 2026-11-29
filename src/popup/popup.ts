@@ -3518,7 +3518,7 @@ prefTraktAutoEl.addEventListener("change", () =>
   void traktAsk({ action: "traktSetOptions", auto: prefTraktAutoEl.checked }, prefTraktAutoEl.checked ? "Changes will be sent automatically." : "Automatic sending is off.")
 );
 prefTraktPullEl.addEventListener("change", () => {
-  const labels: Record<string, string> = { off: "Automatic checks are off.", "1h": "KeepShelf will check Trakt every hour.", "6h": "KeepShelf will check Trakt every 6 hours.", "24h": "KeepShelf will check Trakt once a day." };
+  const labels: Record<string, string> = { off: "Automatic checks are off.", "1h": "Kept will check Trakt every hour.", "6h": "Kept will check Trakt every 6 hours.", "24h": "Kept will check Trakt once a day." };
   void traktAsk({ action: "traktSetOptions", pull: prefTraktPullEl.value }, labels[prefTraktPullEl.value]);
 });
 prefTraktWatchlistEl.addEventListener("change", () =>
@@ -3558,7 +3558,7 @@ function showWatchStatus(msg: string, err = false, ms = 8000): void {
   showSectionStatus(watchStatusEl, watchStatusTextEl, watchStatusIconEl, watchStatusTimer, msg, err, ms);
 }
 
-/** Movies, series and anime, with what KeepShelf already knows about each, so the user can say which one a page is for. */
+/** Movies, series and anime, with what Kept already knows about each, so the user can say which one a page is for. */
 function fillWatchItemPickers(): void {
   const eligible = allItems.filter((i) => titleFacts(i) !== undefined);
   for (const select of watchItemEls) {
@@ -4808,7 +4808,7 @@ async function exportBackup(): Promise<void> {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `keepshelf-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `kept-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
     showBackupStatus(
@@ -4853,8 +4853,8 @@ async function exportForLetterboxd(): Promise<void> {
     }
     const day = new Date().toISOString().slice(0, 10);
     const files: Array<[string, string]> = [];
-    if (out.watched.count > 0) files.push([`keepshelf-letterboxd-watched-${day}.csv`, out.watched.csv]);
-    if (out.watchlist.count > 0) files.push([`keepshelf-letterboxd-watchlist-${day}.csv`, out.watchlist.csv]);
+    if (out.watched.count > 0) files.push([`kept-letterboxd-watched-${day}.csv`, out.watched.csv]);
+    if (out.watchlist.count > 0) files.push([`kept-letterboxd-watchlist-${day}.csv`, out.watchlist.csv]);
     // One after the other, so the browser doesn't take the second for a repeated download and block it.
     files.forEach(([name, csv], i) => setTimeout(() => downloadText(name, csv, "text/csv;charset=utf-8"), i * 400));
     const parts = [`${plural(out.watched.count, "watched film")}`, `${out.watchlist.count} to watch`];
@@ -4881,7 +4881,7 @@ async function exportForTrakt(): Promise<void> {
       );
       return;
     }
-    downloadText(`keepshelf-trakt-${new Date().toISOString().slice(0, 10)}.csv`, out.csv, "text/csv;charset=utf-8");
+    downloadText(`kept-trakt-${new Date().toISOString().slice(0, 10)}.csv`, out.csv, "text/csv;charset=utf-8");
     const skipped = [
       out.skippedNoId ? `${plural(out.skippedNoId, "title")} with no IMDb id (fetch TMDB info first)` : "",
       out.skippedDropped ? `${out.skippedDropped} dropped` : "",
@@ -4896,7 +4896,7 @@ async function importFile(file: File): Promise<void> {
   try {
     const text = await file.text();
     const { source, items } = parseImportFile(text, file.name);
-    const settings = source === "KeepShelf backup" ? settingsFromBackupJson(text) : undefined;
+    const settings = source === "Kept backup" ? settingsFromBackupJson(text) : undefined;
     if (items.length === 0 && !settings) {
       showBackupStatus(`No items found in this ${source} file.`, true);
       return;
@@ -4928,7 +4928,7 @@ async function importFile(file: File): Promise<void> {
     const base =
       `Imported ${added} item${added === 1 ? "" : "s"} from ${source}` + (skipped ? `; ${skipped} already on your shelf.` : ".") + tail;
     showBackupStatus(base, false, 120000);
-    // Letterboxd and Goodreads files have no posters or genres; a KeepShelf backup already has them.
+    // Letterboxd and Goodreads files have no posters or genres; a Kept backup already has them.
     const addedIds = allItems.filter((i) => !before.has(i.id)).map((i) => i.id);
     const info = await fetchInfoForNew(addedIds, (progress) => showBackupStatus(`${base} ${progress}`, false, 120000));
     showBackupStatus(base + info);
@@ -5334,7 +5334,7 @@ document.getElementById("clear-all")!.addEventListener("click", async () => {
   const confirmed = await showConfirm({
     title: "Delete everything?",
     message:
-      "This removes every item from KeepShelf, including Books and Tabs even if they are switched off. Your Google Keep lists are not affected. This can't be undone.",
+      "This removes every item from Kept, including Books and Tabs even if they are switched off. Your Google Keep lists are not affected. This can't be undone.",
     confirmLabel: "Delete all",
     cancelLabel: "Cancel",
   });

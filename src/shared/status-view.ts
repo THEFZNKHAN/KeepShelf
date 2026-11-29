@@ -8,7 +8,7 @@ export type StatusFilter = "all" | "pending" | "todo" | "progress" | "done" | "d
 
 export const STATUS_FILTERS: StatusFilter[] = ["all", "pending", "todo", "progress", "done", "dropped"];
 
-/** What to show when KeepShelf opens: the default view, or wherever you were last time. */
+/** What to show when Kept opens: the default view, or wherever you were last time. */
 export type StartMode = "fresh" | "remember";
 export const START_MODES: StartMode[] = ["fresh", "remember"];
 

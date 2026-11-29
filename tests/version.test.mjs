@@ -61,7 +61,7 @@ test("an explicit request overrides the commit messages", () => {
 });
 
 test("replaceVersionInJson changes only the version and keeps formatting", () => {
-  const manifest = `{\n  "manifest_version": 3,\n  "name": "KeepShelf",\n  "version": "1.0.0",\n  "permissions": ["storage", "tabs"]\n}\n`;
+  const manifest = `{\n  "manifest_version": 3,\n  "name": "Kept",\n  "version": "1.0.0",\n  "permissions": ["storage", "tabs"]\n}\n`;
   const out = replaceVersionInJson(manifest, "1.2.0");
   assert.equal(out, manifest.replace('"1.0.0"', '"1.2.0"'));
   assert.equal(JSON.parse(out).manifest_version, 3);

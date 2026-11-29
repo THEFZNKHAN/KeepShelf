@@ -255,7 +255,7 @@ interface WatchedEntry {
 }
 
 /**
- * What Trakt already has, before KeepShelf has sent anything: so the first sync doesn't add a second play of what is
+ * What Trakt already has, before Kept has sent anything: so the first sync doesn't add a second play of what is
  * already there (for example from an import). Built from GET /sync/watched/movies and /sync/watched/shows.
  *
  * Seasons are counted from episode 1 without gaps. When Trakt has at least as many episodes of a show as the shelf

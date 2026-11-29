@@ -805,9 +805,9 @@ chrome.runtime.onInstalled.addListener(() => {
   void syncPullAlarm().catch(() => undefined);
   void syncReminderAlarm().catch(() => undefined);
   chrome.contextMenus.removeAll(() => {
-    chrome.contextMenus.create({ id: MENU_SAVE_PAGE, title: "Save page to KeepShelf", contexts: ["page"] });
-    chrome.contextMenus.create({ id: MENU_SAVE_LINK, title: "Save link to KeepShelf", contexts: ["link"] });
-    chrome.contextMenus.create({ id: MENU_SAVE_NOTE, title: "Save selection to KeepShelf as a note", contexts: ["selection"] });
+    chrome.contextMenus.create({ id: MENU_SAVE_PAGE, title: "Save page to Kept", contexts: ["page"] });
+    chrome.contextMenus.create({ id: MENU_SAVE_LINK, title: "Save link to Kept", contexts: ["link"] });
+    chrome.contextMenus.create({ id: MENU_SAVE_NOTE, title: "Save selection to Kept as a note", contexts: ["selection"] });
   });
 });
 

@@ -165,7 +165,7 @@ export interface StreamingStatus {
   item: SavedItem;
   /**
    * `since`: already on streaming. `later`: a date, beyond the window. `none`: TMDB has no streaming date yet.
-   * `unchecked`: saved before streaming dates were kept, so KeepShelf hasn't looked.
+   * `unchecked`: saved before streaming dates were kept, so Kept hasn't looked.
    */
   state: "since" | "later" | "none" | "unchecked";
   date?: string;

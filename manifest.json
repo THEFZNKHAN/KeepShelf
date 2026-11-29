@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "KeepShelf",
+  "name": "Kept",
   "version": "1.11.0",
   "description": "Save movies, series, anime, and books to your shelf. Sync to Google Keep.",
   "permissions": ["storage", "tabs", "scripting", "debugger", "contextMenus", "alarms", "notifications", "identity"],
@@ -33,7 +33,7 @@
   "commands": {
     "save-page": {
       "suggested_key": { "default": "Alt+Shift+S" },
-      "description": "Save the current page to KeepShelf"
+      "description": "Save the current page to Kept"
     }
   },
   "background": {
