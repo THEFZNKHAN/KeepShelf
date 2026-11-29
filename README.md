@@ -34,22 +34,30 @@
 
 ---
 
+## Watch the 30-second tour
+
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=GCHKYvO2Efs">
+    <img width="640" alt="Kept in 30 seconds: save in one click, two-way Trakt sync, episode ratings and more (watch on YouTube)" src="https://img.youtube.com/vi/GCHKYvO2Efs/maxresdefault.jpg" />
+  </a>
+</p>
+
 ## Screenshots
 
 <p align="center">
-  <img width="250" alt="Your shelf: posters, genres, ratings and progress at a glance" src="https://github.com/user-attachments/assets/8a34d4e7-989c-4116-83f8-377d1fb94778" />
-  <img width="250" alt="Rate and review when you finish something" src="https://github.com/user-attachments/assets/6797c494-bcab-4dac-bc25-7ef55b24d58e" />
-  <img width="250" alt="Filter by status, tag or list and sort by your rating" src="https://github.com/user-attachments/assets/00450844-8e71-4378-9cf0-9ad44674ca33" />
+  <img width="250" alt="Your shelf: posters, genres, ratings and progress at a glance" src="docs/screenshots/shelf.png" />
+  <img width="250" alt="A title's card: progress, your rating, tags, and where it stands on Trakt" src="docs/screenshots/card.png" />
+  <img width="250" alt="Rate it when you finish it" src="docs/screenshots/rating.png" />
 </p>
 <p align="center">
-  <img width="250" alt="Edit: status, rating, progress, tags, list and review" src="https://github.com/user-attachments/assets/2923b692-a79a-497c-a5f6-d4ad7cd4ed7a" />
-  <img width="250" alt="Pick something for me" src="https://github.com/user-attachments/assets/48b7a548-ce2a-444a-8af4-c8cbcac43943" />
-  <img width="250" alt="Stats dashboard" src="https://github.com/user-attachments/assets/38e13d82-0314-40e6-98b6-b1b24b36f225" />
+  <img width="250" alt="Episode ratings: every episode's rating in one grid" src="docs/screenshots/episode-ratings.png" />
+  <img width="250" alt="Search TMDB from the search box and add in one tap" src="docs/screenshots/search-tmdb.png" />
+  <img width="250" alt="More like this, with Related on Trakt" src="docs/screenshots/more-like-this.png" />
 </p>
 <p align="center">
-  <img width="250" alt="Books with reading progress" src="https://github.com/user-attachments/assets/a537019c-49b1-4b87-a02b-7d2251df8f08" />
-  <img width="250" alt="Settings: Google Keep" src="https://github.com/user-attachments/assets/22f49f8f-e745-4563-933f-4f97e6d6c82f" />
-  <img width="250" alt="Settings: TMDB" src="https://github.com/user-attachments/assets/db2e6d94-0bff-49df-96c0-6cd19f642202" />
+  <img width="250" alt="Coming up: new episodes and releases from your shelf" src="docs/screenshots/coming-up.png" />
+  <img width="250" alt="Settings: Trakt sync" src="docs/screenshots/trakt.png" />
+  <img width="250" alt="Get from Trakt: preview what would change on your shelf" src="docs/screenshots/get-from-trakt.png" />
 </p>
 
 
