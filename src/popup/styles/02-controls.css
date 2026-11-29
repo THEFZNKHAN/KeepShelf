@@ -14,7 +14,6 @@
   font-size: 13px;
   font-weight: 600;
   line-height: 1;
-  letter-spacing: -0.005em;
   white-space: nowrap;
   max-width: 100%;
   min-width: 0;
@@ -45,12 +44,12 @@
 }
 
 .btn-primary {
-  background: var(--tint);
+  background: var(--tint-fill);
   color: var(--on-tint);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--tint);
+  background: var(--tint-fill);
   filter: brightness(1.08);
 }
 
@@ -83,7 +82,7 @@
   flex-shrink: 0;
   height: 30px;
   padding: 0 12px;
-  font-size: 12.5px;
+  font-size: 12px;
 }
 
 .btn-block {
@@ -121,7 +120,7 @@
 }
 
 .icon-btn .material-symbols-outlined {
-  font-size: 21px;
+  font-size: 20px;
 }
 
 .icon-btn-danger {
@@ -152,11 +151,11 @@ input[type="url"],
 input[type="password"],
 input[type="number"] {
   height: 34px;
-  padding: 0 11px;
+  padding: 0 12px;
 }
 
 textarea {
-  padding: 8px 11px;
+  padding: 8px 12px;
   line-height: 18px;
   resize: none;
 }
@@ -186,7 +185,7 @@ select,
   -webkit-appearance: none;
   min-width: 0;
   height: 34px;
-  padding: 0 30px 0 11px;
+  padding: 0 30px 0 12px;
   border: 0;
   border-radius: var(--r-md);
   background-color: var(--fill);
@@ -235,12 +234,12 @@ select option {
 .filter {
   flex-shrink: 0;
   height: 28px;
-  padding: 0 13px;
+  padding: 0 12px;
   border: 0;
   border-radius: var(--r-pill);
   background: var(--fill);
   color: var(--label);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
   transition:
@@ -338,7 +337,7 @@ input[type="radio"] {
 /* ── Tag chips on rows ── */
 
 .tag-chip {
-  padding: 0 7px;
+  padding: 0 8px;
   border: 0;
   border-radius: var(--r-pill);
   background: var(--fill);
@@ -354,37 +353,4 @@ input[type="radio"] {
 .tag-chip:hover {
   background: var(--tint-soft);
   color: var(--tint);
-}
-
-/* ── Type badges ── */
-
-.type-badge {
-  flex-shrink: 0;
-  padding: 0 6px;
-  border-radius: var(--r-pill);
-  background: var(--fill);
-  color: var(--label-2);
-  font-size: 10.5px;
-  font-weight: 600;
-  line-height: 16px;
-}
-
-.type-badge.type-movie {
-  background: var(--type-movie-bg);
-  color: var(--type-movie);
-}
-
-.type-badge.type-series {
-  background: var(--type-series-bg);
-  color: var(--type-series);
-}
-
-.type-badge.type-anime {
-  background: var(--type-anime-bg);
-  color: var(--type-anime);
-}
-
-.type-badge.type-book {
-  background: var(--type-book-bg);
-  color: var(--type-book);
 }

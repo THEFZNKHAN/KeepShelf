@@ -43,8 +43,8 @@ pip install pillow
 
 ```bash
 # Clone the repo
-git clone https://github.com/thefznkhan/KeepShelf.git
-cd KeepShelf
+git clone https://github.com/thefznkhan/Kept.git
+cd Kept
 
 # Install Node dev dependencies
 npm install
@@ -62,7 +62,7 @@ Load into Chrome:
 2. Enable **Developer mode** (toggle, top right)
 3. Click **Load unpacked**
 4. Select the repo root (the folder that contains `manifest.json`)
-5. Pin KeepShelf to your toolbar
+5. Pin Kept to your toolbar
 
 After any source change, run `npm run build` (or keep `npm run watch` running), then click **Reload** on the extension card.
 
@@ -71,7 +71,7 @@ After any source change, run `npm run build` (or keep `npm run watch` running), 
 ## Project structure
 
 ```
-KeepShelf/
+Kept/
 ├── .github/
 │   └── workflows/
 │       ├── release.yml            # Automatic: test, bump version, tag, build, publish
@@ -377,7 +377,7 @@ In short: merge to `main`, and GitHub Actions tests it, picks the next version, 
 - Preview the next version without changing anything: `node scripts/release-version.mjs`.
 
 After a release you will see a `chore(release): vX.Y.Z [skip ci]` commit on `main`, a `vX.Y.Z` tag, and a release with
-`KeepShelf-vX.Y.Z.zip` attached.
+`Kept-vX.Y.Z.zip` attached.
 
 ### Requirements for it to work
 
@@ -420,7 +420,7 @@ The version logic is in `scripts/lib/version.mjs` and is unit-tested in `tests/v
 The ZIP contains everything Chrome needs to load the extension unpacked:
 
 ```
-KeepShelf-vX.Y.Z.zip
+Kept-vX.Y.Z.zip
 ├── manifest.json
 ├── dist/
 │   ├── background.js
@@ -450,8 +450,8 @@ fallback if `release.yml` is broken. Do not use it otherwise, because mixing the
 ## Popup design and icons
 
 The popup follows Apple's materials: plain grouped surfaces for content, frosted glass only for what floats over it
-(the shelf header, tab bar, sheets, popovers and toasts). The palette is "Obsidian & Champagne": warm graphite and
-pearl surfaces with one champagne-gold accent. Colours, radii and motion are tokens in
+(the shelf header, tab bar, sheets, popovers and toasts). The palette is "Mono": black and white only, so the posters
+bring the colour. The solid accent behind text uses `--tint-fill`; accent text and icons use `--tint`. Colours, radii and motion are tokens in
 `src/popup/styles/00-tokens.css`; use them rather than new literal values.
 
 Settings → Appearance picks Automatic, Light or Dark (`keepshelf.theme` in localStorage, included in backups). The

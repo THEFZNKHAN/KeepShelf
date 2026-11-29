@@ -1,5 +1,5 @@
 /**
- * Getting your Trakt library into KeepShelf: watched movies, episode progress, ratings and the watchlist. Pure: the
+ * Getting your Trakt library into Kept: watched movies, episode progress, ratings and the watchlist. Pure: the
  * background worker reads Trakt and applies the plan.
  *
  * Rules (chosen by the user): the side with more watched wins, so progress only ever moves forward; a title watched on

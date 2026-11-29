@@ -3,7 +3,7 @@ import { dedupeKey } from "./storage.js";
 import type { ImportItem, SavedItem } from "./types.js";
 
 /**
- * Reads a pasted list of titles, such as lines copied from a Keep note or from KeepShelf's own "Copy all":
+ * Reads a pasted list of titles, such as lines copied from a Keep note or from Kept's own "Copy all":
  *
  *   Drishyam (2015) | 2h 43m | IMDb 8.2
  *   Fargo (2014) | S05 | IMDb 8.8

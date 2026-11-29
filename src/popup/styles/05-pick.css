@@ -27,7 +27,7 @@
 
 .pick-kicker {
   margin-bottom: 8px;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--label-2);
 }
@@ -88,8 +88,7 @@
   overflow: hidden;
   font-size: 18px;
   line-height: 23px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-weight: 600;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
@@ -97,7 +96,7 @@
 .pick-panel.is-card .confirm-message {
   grid-column: 2;
   grid-row: 2;
-  font-size: 12.5px;
+  font-size: 12px;
   line-height: 17px;
   font-variant-numeric: tabular-nums;
   white-space: pre-line;
@@ -160,19 +159,19 @@
 .pick-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 4px;
 }
 
 .pick-chip {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
   height: 22px;
-  padding: 0 9px;
+  padding: 0 8px;
   border: 0;
   border-radius: var(--r-pill);
   background: var(--fill);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 22px;
   color: var(--label);
@@ -189,8 +188,8 @@
 
 /* "+ S2 E4": marks the next episode watched in one tap. */
 .pick-chip-action {
-  padding-left: 5px;
-  background: var(--tint);
+  padding-left: 4px;
+  background: var(--tint-fill);
   color: var(--on-tint);
   cursor: pointer;
 }
@@ -237,7 +236,7 @@
 }
 
 .pick-panel.is-card .pick-overview {
-  font-size: 12.5px;
+  font-size: 12px;
   line-height: 18px;
 }
 
@@ -262,7 +261,7 @@
   padding: 0;
   border: 0;
   background: none;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--tint);
 }
@@ -275,8 +274,7 @@
   padding: 8px 12px;
   border-radius: var(--r-md);
   background: var(--fill);
-  font-size: 12.5px;
-  font-style: italic;
+  font-size: 12px;
   line-height: 18px;
   color: var(--label-2);
 }
@@ -386,7 +384,7 @@
 }
 
 .pick-filter-toggle .material-symbols-outlined {
-  font-size: 19px;
+  font-size: 18px;
 }
 
 .pick-filter-count {
@@ -399,9 +397,9 @@
   height: 16px;
   padding: 0 4px;
   border-radius: var(--r-pill);
-  background: var(--tint);
-  font-size: 10px;
-  font-weight: 700;
+  background: var(--tint-fill);
+  font-size: 11px;
+  font-weight: 600;
   line-height: 1;
   color: var(--on-tint);
 }

@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=400, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
-    <title>KeepShelf</title>
+    <title>Kept</title>
     <link rel="preload" href="fonts/MaterialSymbolsRounded-subset.woff2" as="font" type="font/woff2" crossorigin />
     <script src="theme.js"></script>
     <link rel="stylesheet" href="popup.css" />
@@ -148,7 +148,7 @@
 
         <div id="filter-empty" class="filter-empty" hidden>
           <span class="material-symbols-outlined filter-empty-icon" aria-hidden="true">search</span>
-          <p>No items for this filter.</p>
+          <p>No items for this filter</p>
         </div>
 
         <div id="online-search" class="online-search" hidden>
@@ -231,7 +231,7 @@
         <div class="s-list">
           <details class="s-card" id="card-appearance">
             <summary>
-              <span class="material-symbols-outlined s-card-icon tile-indigo">contrast</span>
+              <span class="material-symbols-outlined s-card-icon">contrast</span>
               <span class="s-card-title">Appearance</span>
               <span class="s-card-summary" id="appearance-summary">Automatic</span>
               <span class="material-symbols-outlined s-card-chevron">chevron_right</span>
@@ -261,7 +261,7 @@
           </details>
           <details class="s-card" id="card-general">
             <summary>
-              <span class="material-symbols-outlined s-card-icon tile-gray">tune</span>
+              <span class="material-symbols-outlined s-card-icon">tune</span>
               <span class="s-card-title">Shelf &amp; views</span>
               <span class="s-card-summary" id="general-summary">Media</span>
               <span class="material-symbols-outlined s-card-chevron">chevron_right</span>
@@ -291,7 +291,7 @@
                 </div>
               </div>
 
-              <div class="s-sub">When you open KeepShelf</div>
+              <div class="s-sub">When you open Kept</div>
               <div class="s-box">
                 <div class="pref-select">
                   <label for="pref-start">
@@ -332,14 +332,14 @@
 
           <details class="s-card" id="card-watch">
             <summary>
-              <span class="material-symbols-outlined s-card-icon tile-red">play_circle</span>
+              <span class="material-symbols-outlined s-card-icon">play_circle</span>
               <span class="s-card-title">Watch sites</span>
               <span class="s-card-summary" id="watch-summary">None</span>
               <span class="material-symbols-outlined s-card-chevron">chevron_right</span>
             </summary>
             <div class="s-card-body">
               <p class="s-hint">
-                Add a site where you watch and each title gets a button that opens its page there. KeepShelf only builds
+                Add a site where you watch and each title gets a button that opens its page there. Kept only builds
                 the link; it never visits the site.
               </p>
               <ul id="watch-list" class="watch-list"></ul>
@@ -371,7 +371,7 @@
               <details class="s-more">
                 <summary>How it works</summary>
                 <div class="s-more-body">
-                  <p>Paste the address of one title's page and say which title it is. KeepShelf works out how the site builds
+                  <p>Paste the address of one title's page and say which title it is. Kept works out how the site builds
                   its addresses and uses that for every other title.</p>
                   <p>If the site has an address style that works for both movies and series, use that one and you only need a
                   single page.</p>
@@ -391,7 +391,7 @@
 
           <details class="s-card" id="card-quick">
             <summary>
-              <span class="material-symbols-outlined s-card-icon tile-orange">bolt</span>
+              <span class="material-symbols-outlined s-card-icon">bolt</span>
               <span class="s-card-title">Quick save</span>
               <span class="s-card-summary" id="quick-summary">Alt+Shift+S</span>
               <span class="material-symbols-outlined s-card-chevron">chevron_right</span>
@@ -400,7 +400,7 @@
               <div class="s-box">
                 <p class="s-hint s-box-text">
                   Press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>, or right-click a page, link or selected text and choose
-                  “Save … to KeepShelf”.
+                  “Save … to Kept”.
                 </p>
               </div>
               <p class="s-fine">Change the shortcut at <span class="mono">chrome://extensions/shortcuts</span>.</p>
@@ -412,7 +412,7 @@
         <div class="s-list">
           <details class="s-card" id="card-tmdb">
             <summary>
-              <span class="material-symbols-outlined s-card-icon tile-teal">movie</span>
+              <span class="material-symbols-outlined s-card-icon">movie</span>
               <span class="s-card-title">TMDB</span>
               <span class="s-card-summary" id="tmdb-summary">Not set</span>
               <span class="material-symbols-outlined s-card-chevron">chevron_right</span>
@@ -491,7 +491,7 @@
 
           <details class="s-card" id="card-trakt">
             <summary>
-              <span class="material-symbols-outlined s-card-icon tile-red">sync</span>
+              <span class="material-symbols-outlined s-card-icon">sync</span>
               <span class="s-card-title">Trakt</span>
               <span class="s-card-summary" id="trakt-summary">Not connected</span>
               <span class="material-symbols-outlined s-card-chevron">chevron_right</span>
@@ -601,14 +601,14 @@
               </div>
               <p class="s-fine">
                 Only titles with TMDB info can be sent. Nothing is ever removed from your Trakt history. Your sign-in stays in this
-                browser; Disconnect signs it out on Trakt too. KeepShelf uses Trakt but is not endorsed or certified by Trakt.
+                browser; Disconnect signs it out on Trakt too. Kept uses Trakt but is not endorsed or certified by Trakt.
               </p>
             </div>
           </details>
 
           <details class="s-card" id="card-bookinfo">
             <summary>
-              <span class="material-symbols-outlined s-card-icon tile-green">menu_book</span>
+              <span class="material-symbols-outlined s-card-icon">menu_book</span>
               <span class="s-card-title">Book info</span>
               <span class="s-card-summary" id="bookinfo-summary">Off</span>
               <span class="material-symbols-outlined s-card-chevron">chevron_right</span>
@@ -642,7 +642,7 @@
 
           <details class="s-card" id="card-keep">
             <summary>
-              <span class="material-symbols-outlined s-card-icon tile-yellow">cloud_sync</span>
+              <span class="material-symbols-outlined s-card-icon">cloud_sync</span>
               <span class="s-card-title">Google Keep</span>
               <span class="s-card-summary" id="keep-summary">Not set up</span>
               <span class="material-symbols-outlined s-card-chevron">chevron_right</span>
@@ -729,14 +729,14 @@
         <div class="s-list">
           <details class="s-card" id="card-backup">
             <summary>
-              <span class="material-symbols-outlined s-card-icon tile-blue">backup</span>
+              <span class="material-symbols-outlined s-card-icon">backup</span>
               <span class="s-card-title">Backup &amp; import</span>
               <span class="s-card-summary" id="backup-summary">Export or import</span>
               <span class="material-symbols-outlined s-card-chevron">chevron_right</span>
             </summary>
             <div class="s-card-body">
               <p class="s-hint">
-                Your shelf lives only in this browser, so export a backup now and then. You can import a KeepShelf backup or a
+                Your shelf lives only in this browser, so export a backup now and then. You can import a Kept backup or a
                 Letterboxd or Goodreads CSV; items already on your shelf are skipped.
               </p>
               <div class="s-sub">Backup</div>
@@ -825,7 +825,7 @@
 
           <details class="s-card" id="card-dups">
             <summary>
-              <span class="material-symbols-outlined s-card-icon tile-indigo">content_copy</span>
+              <span class="material-symbols-outlined s-card-icon">content_copy</span>
               <span class="s-card-title">Duplicates</span>
               <span class="s-card-summary" id="dups-summary">Find near-matches</span>
               <span class="material-symbols-outlined s-card-chevron">chevron_right</span>
@@ -902,7 +902,7 @@
         </div>
         <h2 id="confirm-title" class="confirm-title">Clear all saved items?</h2>
         <p id="confirm-message" class="confirm-message">
-          This removes every item from KeepShelf. Your Google Keep lists are not affected.
+          This removes every item from Kept. Your Google Keep lists are not affected.
         </p>
         <div class="confirm-actions">
           <button type="button" id="confirm-cancel" class="btn btn-outline">

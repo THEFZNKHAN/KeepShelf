@@ -265,11 +265,11 @@ async function request<T>(path: string, method: "GET" | "POST" = "GET", body?: u
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
     // One line per request in the service worker console, to see where a send stands. No tokens or titles.
-    console.info(`[KeepShelf Trakt] ${method} ${path} -> ${response.status}`);
+    console.info(`[Kept Trakt] ${method} ${path} -> ${response.status}`);
     if (response.status === 429) {
       const wait = retryAfterMs(response.headers.get("Retry-After"), attempt);
       if (wait > MAX_RATE_WAIT_MS) {
-        throw new TraktError(`Trakt asked KeepShelf to wait ${Math.ceil(wait / 60000)} min. Press Send again after that.`);
+        throw new TraktError(`Trakt asked Kept to wait ${Math.ceil(wait / 60000)} min. Press Send again after that.`);
       }
       await setState({ progress: `Trakt asked to slow down; waiting ${Math.ceil(wait / 1000)} s…` });
       await sleep(wait);
@@ -299,7 +299,7 @@ async function request<T>(path: string, method: "GET" | "POST" = "GET", body?: u
     try {
       return { data: (text ? JSON.parse(text) : null) as T, headers: response.headers };
     } catch {
-      throw new TraktError("Trakt sent an answer KeepShelf couldn't read.");
+      throw new TraktError("Trakt sent an answer Kept couldn't read.");
     }
   }
   throw new TraktError("Trakt is busy. It will be tried again on the next change.");
@@ -421,7 +421,7 @@ let again = false;
  * Trakt's rate limit. The automatic jobs skip their turn while another runs; a button gets a "busy" message.
  */
 async function exclusive<T>(task: () => Promise<T>): Promise<T> {
-  if (running) throw new TraktError("KeepShelf is already working with Trakt. Try again in a moment.");
+  if (running) throw new TraktError("Kept is already working with Trakt. Try again in a moment.");
   let result!: T;
   running = (async () => {
     result = await task();
@@ -608,7 +608,7 @@ export async function syncTrakt(mode: "auto" | "catchup"): Promise<void> {
       again = true;
       return;
     }
-    throw new TraktError("KeepShelf is already working with Trakt. Try again in a moment.");
+    throw new TraktError("Kept is already working with Trakt. Try again in a moment.");
   }
   running = (async () => {
     const settings = await getSettings();
@@ -755,7 +755,7 @@ export async function applyPull(
   options: { since?: number; auto?: boolean; fingerprint?: string } = {}
 ): Promise<{ updated: number; added: number }> {
   await requireConnected();
-  if (running) throw new TraktError("KeepShelf is already working with Trakt. Try again in a moment.");
+  if (running) throw new TraktError("Kept is already working with Trakt. Try again in a moment.");
   let result = { updated: 0, added: 0 };
   running = (async () => {
     try {

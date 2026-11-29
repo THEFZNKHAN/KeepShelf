@@ -11,7 +11,7 @@ export type SearchType = "movie" | "series" | "anime";
 export interface TmdbSearchResult {
   id: number;
   kind: TmdbKind;
-  /** What KeepShelf would file it as. */
+  /** What Kept would file it as. */
   type: SearchType;
   title: string;
   year?: string;

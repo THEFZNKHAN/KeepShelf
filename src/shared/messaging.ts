@@ -28,8 +28,8 @@ export async function sendToBackground(
   const msg = lastError?.message ?? "";
   if (/no sw|receiving end does not exist|extension context invalidated/i.test(msg)) {
     throw new Error(
-      "KeepShelf background is not running. Reload the extension at chrome://extensions."
+      "Kept background is not running. Reload the extension at chrome://extensions."
     );
   }
-  throw lastError ?? new Error("Failed to reach KeepShelf background.");
+  throw lastError ?? new Error("Failed to reach Kept background.");
 }

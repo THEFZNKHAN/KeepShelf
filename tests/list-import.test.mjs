@@ -4,7 +4,7 @@ import { listToItems, parseList, parseListLine, planListImport } from "../dist-t
 
 const line = (text, watched = false) => parseListLine(text, watched);
 
-test("reads the line KeepShelf copies for a movie", () => {
+test("reads the line Kept copies for a movie", () => {
   assert.deepEqual(line("Drishyam (2015) | 2h 43m | IMDb 8.2"), {
     title: "Drishyam", year: "2015", type: "movie", durationOrSeasons: "2h 43m", imdbRating: "8.2", watched: false,
   });

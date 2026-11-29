@@ -187,7 +187,7 @@ test("if the notification can't be shown nothing is marked as announced, so the 
   assert.equal(calls.notifications.length, 1);
 });
 
-test("clicking a reminder opens KeepShelf and dismisses it; other notifications are ignored", async () => {
+test("clicking a reminder opens Kept and dismisses it; other notifications are ignored", async () => {
   onNotificationClick("keepshelf-reminder-123");
   assert.deepEqual(calls.tabs, [{ url: "chrome-extension://fake/dist/popup.html" }]);
   assert.deepEqual(calls.cleared, ["keepshelf-reminder-123"]);

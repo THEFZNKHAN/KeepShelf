@@ -585,7 +585,7 @@ function itemSubtitle(item: SavedItem): string {
     if (year) parts.push(year);
     const rating = formatRatingLabel(item);
     if (rating) parts.push(rating);
-    return parts.join(" | ");
+    return parts.join(" · ");
   }
 
   if (item.type === "tab" || item.type === "link") {
@@ -603,7 +603,7 @@ function itemSubtitle(item: SavedItem): string {
   }
   const rating = formatRatingLabel(item);
   if (rating) parts.push(rating);
-  return parts.join(" | ");
+  return parts.join(" · ");
 }
 
 const UNDO_MS = 8000;
@@ -764,7 +764,7 @@ let upcomingDays = (() => {
 
 /** A shelf row without the details and actions: just the title, an optional note and the date on the right. */
 function upcomingRow(item: SavedItem, label: string, extra?: string, tip?: string, faint = false): HTMLLIElement {
-  const { li, typeIconEl, body } = createRowShell(item, false);
+  const { li, typeIconEl, body } = createRowShell(item);
   // A finished show with a new season coming isn't "done" here: no strike-through or fading.
   li.classList.remove("done");
   const note = document.createElement("div");
@@ -1230,16 +1230,8 @@ function hoverText(item: SavedItem, li: HTMLElement): string {
   return parts.join("\n\n");
 }
 
-/** The small Movie / Series / Anime tag next to the title. A poster hides the type icon, so say what it is. */
-function createTypeBadge(item: SavedItem): HTMLElement | undefined {
-  if (activeTab !== "media" || !isTrackable(item)) return undefined;
-  const badge = document.createElement("span");
-  badge.className = `type-badge type-${item.type}`;
-  badge.textContent = typeLabel(item.type);
-  return badge;
-}
 
-/** Line 2: the facts about the title itself, such as "2h 28m | IMDb 8.8 · TMDB 8.4 · PG-13". Short, so it never needs cropping. */
+/** Line 2: the facts about the title itself, such as "Movie · 2h 28m · IMDb 8.8 · TMDB 8.4 · PG-13". Short, so it never needs cropping. */
 function factsText(item: SavedItem, trakt?: TraktRating): string {
   const parts = [itemSubtitle(item)];
   if (isTrackable(item)) {
@@ -1257,7 +1249,7 @@ function factsText(item: SavedItem, trakt?: TraktRating): string {
 function genreParts(item: SavedItem): string[] {
   if (!isTrackable(item)) return [];
   const genres = genreText(item).split(/[,/|]/).map((g) => g.trim()).filter(Boolean).slice(0, 3);
-  return genres.length ? [genres.join(" / ")] : [];
+  return genres.length ? [genres.join(", ")] : [];
 }
 
 /** Line 3, second half: your own data, such as "In progress · ep. 12/37 · ★ 9 · Weekend list". */
@@ -1285,10 +1277,10 @@ function textPart(text: string, className: string, title?: string): HTMLElement 
  * The details line wraps instead of cropping, so nothing is ever cut off.
  */
 /**
- * The row every list uses: type icon or poster, then the title with its type badge. The shelf adds its details,
+ * The row every list uses: type icon or poster, then the title. The shelf adds its details,
  * actions and tick box to it; other screens add only what they need, so a title looks the same everywhere.
  */
-function createRowShell(item: SavedItem, withBadge = true): { li: HTMLLIElement; typeIconEl: HTMLElement; body: HTMLDivElement } {
+function createRowShell(item: SavedItem): { li: HTMLLIElement; typeIconEl: HTMLElement; body: HTMLDivElement } {
   const li = document.createElement("li");
   li.className = "list-item";
   li.classList.toggle("done", Boolean(item.done));
@@ -1309,8 +1301,6 @@ function createRowShell(item: SavedItem, withBadge = true): { li: HTMLLIElement;
   title.className = "item-title";
   title.textContent = itemTitle(item);
   titleRow.append(title);
-  const badge = withBadge ? createTypeBadge(item) : undefined;
-  if (badge) titleRow.append(badge);
   // Rows stay quiet about Trakt unless something is wrong; the card says the rest.
   if (traktLink.connected && item.trakt?.problem) {
     const mark = document.createElement("span");
@@ -1328,7 +1318,9 @@ function createRowShell(item: SavedItem, withBadge = true): { li: HTMLLIElement;
 function createItemLines(item: SavedItem): HTMLElement[] {
   const lines: HTMLElement[] = [];
 
-  const facts = factsText(item);
+  // On the Media tab a poster hides the type icon, so the line says what it is, in the same quiet text.
+  const typeText = activeTab === "media" && isTrackable(item) ? typeLabel(item.type) : "";
+  const facts = [typeText, factsText(item)].filter(Boolean).join(" · ");
   if (facts) {
     const line = document.createElement("div");
     line.className = "item-facts";
@@ -1465,7 +1457,7 @@ function render(): void {
   filterEmptyTextEl.textContent =
     items.length === 0 && hiddenCount > 0
       ? `Nothing left to ${activeTab === "books" ? "read" : activeTab === "tabs" ? "do" : "watch"}. Open the filter button and choose All to see the rest.`
-      : "No items for this filter.";
+      : "No items for this filter";
 
   const showGlobalEmpty = tabCount === 0;
   const showFilterEmpty = tabCount > 0 && items.length === 0;
@@ -3526,7 +3518,7 @@ prefTraktAutoEl.addEventListener("change", () =>
   void traktAsk({ action: "traktSetOptions", auto: prefTraktAutoEl.checked }, prefTraktAutoEl.checked ? "Changes will be sent automatically." : "Automatic sending is off.")
 );
 prefTraktPullEl.addEventListener("change", () => {
-  const labels: Record<string, string> = { off: "Automatic checks are off.", "1h": "KeepShelf will check Trakt every hour.", "6h": "KeepShelf will check Trakt every 6 hours.", "24h": "KeepShelf will check Trakt once a day." };
+  const labels: Record<string, string> = { off: "Automatic checks are off.", "1h": "Kept will check Trakt every hour.", "6h": "Kept will check Trakt every 6 hours.", "24h": "Kept will check Trakt once a day." };
   void traktAsk({ action: "traktSetOptions", pull: prefTraktPullEl.value }, labels[prefTraktPullEl.value]);
 });
 prefTraktWatchlistEl.addEventListener("change", () =>
@@ -3566,7 +3558,7 @@ function showWatchStatus(msg: string, err = false, ms = 8000): void {
   showSectionStatus(watchStatusEl, watchStatusTextEl, watchStatusIconEl, watchStatusTimer, msg, err, ms);
 }
 
-/** Movies, series and anime, with what KeepShelf already knows about each, so the user can say which one a page is for. */
+/** Movies, series and anime, with what Kept already knows about each, so the user can say which one a page is for. */
 function fillWatchItemPickers(): void {
   const eligible = allItems.filter((i) => titleFacts(i) !== undefined);
   for (const select of watchItemEls) {
@@ -4668,7 +4660,7 @@ function renderDuplicates(): void {
   if (groups.length === 0) {
     const none = document.createElement("p");
     none.className = "settings-hint";
-    none.textContent = "No likely duplicates found.";
+    none.textContent = "No likely duplicates found";
     duplicatesResultEl.append(none);
     return;
   }
@@ -4816,7 +4808,7 @@ async function exportBackup(): Promise<void> {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `keepshelf-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `kept-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
     showBackupStatus(
@@ -4861,8 +4853,8 @@ async function exportForLetterboxd(): Promise<void> {
     }
     const day = new Date().toISOString().slice(0, 10);
     const files: Array<[string, string]> = [];
-    if (out.watched.count > 0) files.push([`keepshelf-letterboxd-watched-${day}.csv`, out.watched.csv]);
-    if (out.watchlist.count > 0) files.push([`keepshelf-letterboxd-watchlist-${day}.csv`, out.watchlist.csv]);
+    if (out.watched.count > 0) files.push([`kept-letterboxd-watched-${day}.csv`, out.watched.csv]);
+    if (out.watchlist.count > 0) files.push([`kept-letterboxd-watchlist-${day}.csv`, out.watchlist.csv]);
     // One after the other, so the browser doesn't take the second for a repeated download and block it.
     files.forEach(([name, csv], i) => setTimeout(() => downloadText(name, csv, "text/csv;charset=utf-8"), i * 400));
     const parts = [`${plural(out.watched.count, "watched film")}`, `${out.watchlist.count} to watch`];
@@ -4889,7 +4881,7 @@ async function exportForTrakt(): Promise<void> {
       );
       return;
     }
-    downloadText(`keepshelf-trakt-${new Date().toISOString().slice(0, 10)}.csv`, out.csv, "text/csv;charset=utf-8");
+    downloadText(`kept-trakt-${new Date().toISOString().slice(0, 10)}.csv`, out.csv, "text/csv;charset=utf-8");
     const skipped = [
       out.skippedNoId ? `${plural(out.skippedNoId, "title")} with no IMDb id (fetch TMDB info first)` : "",
       out.skippedDropped ? `${out.skippedDropped} dropped` : "",
@@ -4904,7 +4896,7 @@ async function importFile(file: File): Promise<void> {
   try {
     const text = await file.text();
     const { source, items } = parseImportFile(text, file.name);
-    const settings = source === "KeepShelf backup" ? settingsFromBackupJson(text) : undefined;
+    const settings = source === "Kept backup" ? settingsFromBackupJson(text) : undefined;
     if (items.length === 0 && !settings) {
       showBackupStatus(`No items found in this ${source} file.`, true);
       return;
@@ -4936,7 +4928,7 @@ async function importFile(file: File): Promise<void> {
     const base =
       `Imported ${added} item${added === 1 ? "" : "s"} from ${source}` + (skipped ? `; ${skipped} already on your shelf.` : ".") + tail;
     showBackupStatus(base, false, 120000);
-    // Letterboxd and Goodreads files have no posters or genres; a KeepShelf backup already has them.
+    // Letterboxd and Goodreads files have no posters or genres; a Kept backup already has them.
     const addedIds = allItems.filter((i) => !before.has(i.id)).map((i) => i.id);
     const info = await fetchInfoForNew(addedIds, (progress) => showBackupStatus(`${base} ${progress}`, false, 120000));
     showBackupStatus(base + info);
@@ -5342,7 +5334,7 @@ document.getElementById("clear-all")!.addEventListener("click", async () => {
   const confirmed = await showConfirm({
     title: "Delete everything?",
     message:
-      "This removes every item from KeepShelf, including Books and Tabs even if they are switched off. Your Google Keep lists are not affected. This can't be undone.",
+      "This removes every item from Kept, including Books and Tabs even if they are switched off. Your Google Keep lists are not affected. This can't be undone.",
     confirmLabel: "Delete all",
     cancelLabel: "Cancel",
   });

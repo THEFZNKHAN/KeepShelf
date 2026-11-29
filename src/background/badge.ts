@@ -4,9 +4,9 @@ import { dedupeKey, getAllItems, normalizeUrl } from "../shared/storage.js";
 type BadgeState = "saved" | "available" | "none";
 
 const BADGES: Record<BadgeState, { text: string; color: string; title: string }> = {
-  saved: { text: "✓", color: "#1a5d38", title: "KeepShelf: already on your shelf" },
-  available: { text: "+", color: "#000000", title: "KeepShelf: this page can be saved" },
-  none: { text: "", color: "#000000", title: "KeepShelf" },
+  saved: { text: "✓", color: "#1a5d38", title: "Kept: already on your shelf" },
+  available: { text: "+", color: "#000000", title: "Kept: this page can be saved" },
+  none: { text: "", color: "#000000", title: "Kept" },
 };
 
 async function badgeStateFor(tab: chrome.tabs.Tab): Promise<BadgeState> {
@@ -57,7 +57,7 @@ export async function flashBadge(tabId: number, ok: boolean, message: string): P
   try {
     await chrome.action.setBadgeText({ tabId, text: ok ? "✓" : "!" });
     await chrome.action.setBadgeBackgroundColor({ tabId, color: ok ? "#1a5d38" : "#ba1a1a" });
-    await chrome.action.setTitle({ tabId, title: `KeepShelf: ${message}` });
+    await chrome.action.setTitle({ tabId, title: `Kept: ${message}` });
   } catch {
     return;
   }

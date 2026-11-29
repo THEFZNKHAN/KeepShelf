@@ -47,13 +47,13 @@ test("Goodreads export maps author, year, rating, shelf and link", () => {
   assert.equal(unread.imdbRating, undefined);
 });
 
-test("KeepShelf backup round-trips and drops ids", () => {
+test("Kept backup round-trips and drops ids", () => {
   const items = [
     { id: "a", savedAt: 5, type: "movie", title: "Inception", year: "2010", subtitle: "", googleQuery: "x", sourceUrl: "", done: true },
     { id: "b", savedAt: 6, type: "bogus", title: "Skip me", subtitle: "", googleQuery: "", sourceUrl: "" },
   ];
-  const { source, items: parsed } = parseImportFile(buildBackup(items), "keepshelf-backup.json");
-  assert.equal(source, "KeepShelf backup");
+  const { source, items: parsed } = parseImportFile(buildBackup(items), "kept-backup.json");
+  assert.equal(source, "Kept backup");
   assert.equal(parsed.length, 1);
   assert.equal(parsed[0].id, undefined);
   assert.equal(parsed[0].savedAt, 5);

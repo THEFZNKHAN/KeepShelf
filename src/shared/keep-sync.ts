@@ -274,10 +274,10 @@ export async function testKeepAppend(
 
   const sample =
     target === "books"
-      ? "KeepShelf test | Sample Book | Author | 2026"
+      ? "Kept test | Sample Book | Author | 2026"
       : target === "tabs"
-        ? "KeepShelf test | https://example.com"
-        : "KeepShelf test | Sample Movie (2026) | Drama | IMDb 8.0";
+        ? "Kept test | https://example.com"
+        : "Kept test | Sample Movie (2026) | Drama | IMDb 8.0";
 
   await storeLastResult("Adding test line to Keep…", false);
 
