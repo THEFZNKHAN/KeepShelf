@@ -468,7 +468,7 @@ body.in-tab .toast {
 }
 
 .rate-btn.selected {
-  background: var(--tint);
+  background: var(--tint-fill);
   color: var(--on-tint);
 }
 
@@ -755,7 +755,7 @@ body.in-tab .toast {
 }
 
 .picker-option.active {
-  background: var(--tint);
+  background: var(--tint-fill);
   color: var(--on-tint);
 }
 

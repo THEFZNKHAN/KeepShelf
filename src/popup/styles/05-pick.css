@@ -190,7 +190,7 @@
 /* "+ S2 E4": marks the next episode watched in one tap. */
 .pick-chip-action {
   padding-left: 5px;
-  background: var(--tint);
+  background: var(--tint-fill);
   color: var(--on-tint);
   cursor: pointer;
 }
@@ -399,7 +399,7 @@
   height: 16px;
   padding: 0 4px;
   border-radius: var(--r-pill);
-  background: var(--tint);
+  background: var(--tint-fill);
   font-size: 10px;
   font-weight: 700;
   line-height: 1;

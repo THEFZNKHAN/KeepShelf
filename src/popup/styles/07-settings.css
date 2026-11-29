@@ -346,6 +346,15 @@
   font-size: 20px !important;
 }
 
+/* Action rows: a neutral label with the accent icon. */
+.s-box:not(.s-box-form) > .btn-wide:not(.danger-outline) {
+  color: var(--label);
+}
+
+.s-box:not(.s-box-form) > .btn-wide:not(.danger-outline) .btn-icon {
+  color: var(--tint);
+}
+
 .s-box > .btn-wide.danger-outline {
   color: var(--danger);
 }
@@ -550,7 +559,7 @@
   height: 18px;
   margin-right: 8px;
   border-radius: 50%;
-  background: var(--tint);
+  background: var(--tint-fill);
   font-size: 11px;
   font-weight: 700;
   line-height: 1;
@@ -809,19 +818,19 @@
 .swatch-light span,
 .swatch-auto span:first-child {
   background:
-    linear-gradient(#8a682c, #8a682c) 10px 12px / 18px 6px no-repeat,
-    linear-gradient(#e4e1da, #e4e1da) 10px 24px / 70% 5px no-repeat,
-    linear-gradient(#e4e1da, #e4e1da) 10px 34px / 50% 5px no-repeat,
-    #f3f2ef;
+    linear-gradient(#111113, #111113) 10px 12px / 18px 6px no-repeat,
+    linear-gradient(#e2e2e7, #e2e2e7) 10px 24px / 70% 5px no-repeat,
+    linear-gradient(#e2e2e7, #e2e2e7) 10px 34px / 50% 5px no-repeat,
+    #f2f2f4;
 }
 
 .swatch-dark span,
 .swatch-auto span:last-child {
   background:
-    linear-gradient(#d8b26e, #d8b26e) 10px 12px / 18px 6px no-repeat,
-    linear-gradient(#2a2a30, #2a2a30) 10px 24px / 70% 5px no-repeat,
-    linear-gradient(#2a2a30, #2a2a30) 10px 34px / 50% 5px no-repeat,
-    #111114;
+    linear-gradient(#f5f5f7, #f5f5f7) 10px 12px / 18px 6px no-repeat,
+    linear-gradient(#26262b, #26262b) 10px 24px / 70% 5px no-repeat,
+    linear-gradient(#26262b, #26262b) 10px 34px / 50% 5px no-repeat,
+    #000000;
 }
 
 .swatch-auto span:last-child {

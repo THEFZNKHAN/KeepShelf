@@ -45,12 +45,12 @@
 }
 
 .btn-primary {
-  background: var(--tint);
+  background: var(--tint-fill);
   color: var(--on-tint);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--tint);
+  background: var(--tint-fill);
   filter: brightness(1.08);
 }
 

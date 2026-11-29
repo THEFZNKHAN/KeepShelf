@@ -450,8 +450,8 @@ fallback if `release.yml` is broken. Do not use it otherwise, because mixing the
 ## Popup design and icons
 
 The popup follows Apple's materials: plain grouped surfaces for content, frosted glass only for what floats over it
-(the shelf header, tab bar, sheets, popovers and toasts). The palette is "Obsidian & Champagne": warm graphite and
-pearl surfaces with one champagne-gold accent. Colours, radii and motion are tokens in
+(the shelf header, tab bar, sheets, popovers and toasts). The palette is "Mono": black and white only, so the posters
+bring the colour. The solid accent behind text uses `--tint-fill`; accent text and icons use `--tint`. Colours, radii and motion are tokens in
 `src/popup/styles/00-tokens.css`; use them rather than new literal values.
 
 Settings → Appearance picks Automatic, Light or Dark (`keepshelf.theme` in localStorage, included in backups). The
