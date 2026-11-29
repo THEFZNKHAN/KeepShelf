@@ -11,45 +11,14 @@ export function isHttpUrl(value: string): boolean {
   }
 }
 
-export function linkItem(url: string): NewItem {
-  return {
-    type: "link",
-    title: new URL(url).hostname.replace(/^www\./, ""),
-    url,
-    sourceUrl: url,
-    googleQuery: url,
-    subtitle: url,
-  };
+/** Item types from the Tabs shelf, which was removed in 2.0. Items of these types are deleted on update. */
+const REMOVED_TYPES = new Set(["tab", "link", "note"]);
+
+export function isRemovedType(type: unknown): boolean {
+  return typeof type === "string" && REMOVED_TYPES.has(type);
 }
 
-export function noteItem(text: string): NewItem {
-  return {
-    type: "note",
-    title: text.length > 60 ? text.slice(0, 59) + "…" : text,
-    body: text,
-    sourceUrl: "",
-    googleQuery: text,
-    subtitle: text,
-  };
-}
-
-export function tabItem(title: string | undefined, url: string): NewItem {
-  return {
-    type: "tab",
-    title: title?.trim() || "Untitled tab",
-    url,
-    sourceUrl: url,
-    googleQuery: url,
-    subtitle: url,
-  };
-}
-
-export function isSaveableTabUrl(url: string | undefined): url is string {
-  return Boolean(
-    url &&
-      !url.startsWith("chrome://") &&
-      !url.startsWith("chrome-extension://") &&
-      !url.startsWith("edge://") &&
-      !url.startsWith("about:")
-  );
+/** The shelf without saved tabs, links and notes. Returns the same array when there were none. */
+export function withoutRemovedTypes<T extends { type?: unknown }>(items: T[]): T[] {
+  return items.some((i) => isRemovedType(i.type)) ? items.filter((i) => !isRemovedType(i.type)) : items;
 }

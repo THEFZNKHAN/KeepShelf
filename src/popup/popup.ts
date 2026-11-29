@@ -9,7 +9,7 @@ import { NEW_SEASONS_KEY, REMINDERS_KEY } from "../shared/reminders-settings.js"
 import { TMDB_TOKEN_KEY } from "../shared/tmdb-settings.js";
 
 import { listToItems, parseList, planListImport } from "../shared/list-import.js";
-import { isHttpUrl, linkItem, noteItem } from "../shared/items.js";
+import { isHttpUrl } from "../shared/items.js";
 import type { KeepSettings, KeepSyncResult } from "../shared/keep-settings.js";
 import { isKeepOn, isLikelyValidKeepNoteId } from "../shared/keep-settings.js";
 import { sendToBackground } from "../shared/messaging.js";
@@ -86,7 +86,6 @@ import {
   START_MODES,
   STATUS_FILTERS,
   defaultStatusFilter,
-  effectiveStatusFilter,
   matchesStatusFilter,
   statusFilterWhileSearching,
   type DefaultView,
@@ -118,9 +117,6 @@ const SORT_LABELS: Record<SortBy, string> = {
   rating: "Rating",
   myrating: "My rating",
 };
-// Saved tabs, links and notes have no year, rating or progress, so they only offer what applies to them.
-const TAB_SORTS: SortBy[] = ["newest", "oldest", "title"];
-const TAB_STATUSES: StatusFilter[] = ["all", "todo", "done"];
 function storedChoice<T extends string>(key: string, allowed: T[], fallback: T): T {
   const value = localStorage.getItem(key) as T | null;
   return value && allowed.includes(value) ? value : fallback;
@@ -132,10 +128,10 @@ let defaultView = storedChoice<DefaultView>("keepshelf.defaultView", DEFAULT_VIE
 let searchMode = storedChoice<SearchMode>("keepshelf.searchOnline", [...SEARCH_MODES], DEFAULT_SEARCH_MODE);
 
 /**
- * Books and Tabs can be switched off to keep the shelf to movies, series and anime. Off only hides the tab: the saved
+ * Books can be switched off to keep the shelf to movies, series and anime. Off only hides the tab: the saved
  * items stay exactly where they are and are all there again when it is switched back on. On unless set to "off".
  */
-const SECTION_KEYS = { books: "keepshelf.showBooks", tabs: "keepshelf.showTabs" } as const;
+const SECTION_KEYS = { books: "keepshelf.showBooks" } as const;
 const sectionOn = (key: string): boolean => {
   try {
     return localStorage.getItem(key) !== "off";
@@ -144,7 +140,6 @@ const sectionOn = (key: string): boolean => {
   }
 };
 let showBooks = sectionOn(SECTION_KEYS.books);
-let showTabs = sectionOn(SECTION_KEYS.tabs);
 const remembering = startMode === "remember";
 const TYPE_CHIPS: Array<MediaType | "all"> = ["all", "movie", "series", "anime"];
 
@@ -154,7 +149,7 @@ let traktLink: { connected: boolean; ready: boolean; watchlist: boolean } = { co
 const traktForYouEl = document.getElementById("trakt-foryou") as HTMLButtonElement;
 /** False until the first load of the shelf finishes. */
 let shelfLoaded = false;
-let activeTab: "media" | "books" | "tabs" = remembering ? storedChoice("keepshelf.tab", ["media", "books", "tabs"], "media") : "media";
+let activeTab: "media" | "books" = remembering ? storedChoice("keepshelf.tab", ["media", "books"], "media") : "media";
 let activeFilter: MediaType | "all" = remembering && activeTab === "media" ? storedChoice("keepshelf.type", TYPE_CHIPS, "all") : "all";
 let searchQuery = "";
 let tmdbConfigured = false;
@@ -167,7 +162,7 @@ let statusFilter = remembering
   ? storedChoice<StatusFilter>("keepshelf.status", STATUS_FILTERS, defaultStatusFilter(defaultView))
   : defaultStatusFilter(defaultView);
 let sortBy = storedChoice<SortBy>("keepshelf.sort", SORTS, "newest");
-let keepSettings: KeepSettings = { mediaEnabled: false, booksEnabled: false, tabsEnabled: false };
+let keepSettings: KeepSettings = { mediaEnabled: false, booksEnabled: false };
 let statusTimer: ReturnType<typeof setTimeout> | undefined;
 const isTabView = new URLSearchParams(location.search).get("view") === "settings";
 
@@ -196,26 +191,18 @@ const onlineBackEl = document.getElementById("online-back") as HTMLButtonElement
 const statusEl = document.getElementById("status")!;
 const statusTextEl = document.getElementById("status-text")!;
 const filtersEl = document.getElementById("filters")!;
-const tabsInputRowEl = document.getElementById("tabs-input-row")!;
-const tabInputEl = document.getElementById("tab-input") as HTMLInputElement;
 const keepMediaEnabledEl = document.getElementById("keep-media-enabled") as HTMLInputElement;
 const keepBooksEnabledEl = document.getElementById("keep-books-enabled") as HTMLInputElement;
-const keepTabsEnabledEl = document.getElementById("keep-tabs-enabled") as HTMLInputElement;
 const keepMediaUrlEl = document.getElementById("keep-media-url") as HTMLInputElement;
 const keepBooksUrlEl = document.getElementById("keep-books-url") as HTMLInputElement;
-const keepTabsUrlEl = document.getElementById("keep-tabs-url") as HTMLInputElement;
 const keepMediaStatusEl = document.getElementById("keep-media-status")!;
 const keepBooksStatusEl = document.getElementById("keep-books-status")!;
-const keepTabsStatusEl = document.getElementById("keep-tabs-status")!;
 const mediaSettingsStatusEl = document.getElementById("media-settings-status")!;
 const mediaSettingsStatusTextEl = document.getElementById("media-settings-status-text")!;
 const mediaSettingsStatusIconEl = document.getElementById("media-settings-status-icon")!;
 const booksSettingsStatusEl = document.getElementById("books-settings-status")!;
 const booksSettingsStatusTextEl = document.getElementById("books-settings-status-text")!;
 const booksSettingsStatusIconEl = document.getElementById("books-settings-status-icon")!;
-const tabsSettingsStatusEl = document.getElementById("tabs-settings-status")!;
-const tabsSettingsStatusTextEl = document.getElementById("tabs-settings-status-text")!;
-const tabsSettingsStatusIconEl = document.getElementById("tabs-settings-status-icon")!;
 const confirmDialogEl = document.getElementById("confirm-dialog")!;
 const confirmTitleEl = document.getElementById("confirm-title")!;
 const confirmMessageEl = document.getElementById("confirm-message")!;
@@ -228,7 +215,6 @@ const savePageBtnEl = document.getElementById("save-page") as HTMLButtonElement;
 const searchEl = document.getElementById("search") as HTMLInputElement;
 const statusFilterEl = document.getElementById("status-filter") as HTMLSelectElement;
 const sortEl = document.getElementById("sort") as HTMLSelectElement;
-const pickRandomBtnEl = document.getElementById("pick-random") as HTMLButtonElement;
 const organiseRowEl = document.getElementById("organise-row")!;
 const moreFiltersEl = document.getElementById("more-filters")!;
 const toggleFiltersEl = document.getElementById("toggle-filters") as HTMLButtonElement;
@@ -448,13 +434,11 @@ mainEl.addEventListener("scroll", () => cancelRowHover(), { passive: true });
 document.addEventListener("pointerdown", () => cancelRowHover(), true);
 
 function tabItems(): SavedItem[] {
-  if (activeTab === "books") return allItems.filter((i) => i.type === "book");
-  if (activeTab === "tabs") return allItems.filter((i) => i.type === "tab" || i.type === "link" || i.type === "note");
-  return allItems.filter((i) => i.type !== "book" && i.type !== "tab" && i.type !== "link" && i.type !== "note");
+  return allItems.filter((i) => (activeTab === "books") === (i.type === "book"));
 }
 
 function searchText(item: SavedItem): string {
-  return [formatItemLine(item), item.subtitle, item.genre, item.author, item.url, item.body, item.review, item.list, genreText(item), ...genreTags(item), ...(item.tags ?? [])]
+  return [formatItemLine(item), item.subtitle, item.genre, item.author, item.review, item.list, genreText(item), ...genreTags(item), ...(item.tags ?? [])]
     .filter(Boolean)
     .join(" ")
     .toLowerCase();
@@ -465,26 +449,9 @@ function yearOf(item: SavedItem): number {
   return Number.isNaN(year) ? -1 : year;
 }
 
-function availableSorts(): SortBy[] {
-  return activeTab === "tabs" ? TAB_SORTS : SORTS;
-}
-
-function availableStatuses(): StatusFilter[] {
-  return activeTab === "tabs" ? TAB_STATUSES : STATUS_FILTERS;
-}
-
-/** What is actually applied: a choice made on another shelf that doesn't exist here falls back, without being forgotten. */
-function effectiveSort(): SortBy {
-  return availableSorts().includes(sortBy) ? sortBy : "newest";
-}
-
-function effectiveStatus(): StatusFilter {
-  return effectiveStatusFilter(statusFilter, availableStatuses());
-}
-
 function sortItems(items: SavedItem[]): SavedItem[] {
   const sorted = [...items];
-  switch (effectiveSort()) {
+  switch (sortBy) {
     case "oldest":
       return sorted.sort((a, b) => a.savedAt - b.savedAt);
     case "title":
@@ -507,7 +474,7 @@ function filteredItems(options: { ignoreStatus?: boolean } = {}): SavedItem[] {
   }
   const query = searchQuery.trim().toLowerCase();
   // While searching, the status filter steps aside so a title is found whatever its status.
-  const status = statusFilterWhileSearching(effectiveStatus(), query !== "");
+  const status = statusFilterWhileSearching(statusFilter, query !== "");
   if (!options.ignoreStatus) items = items.filter((i) => matchesStatusFilter(statusOf(i), status));
   if (tagFilter) items = items.filter((i) => allTags(i).includes(tagFilter));
   if (listFilter) items = items.filter((i) => i.list === listFilter);
@@ -529,9 +496,6 @@ function doneLabels(): { todo: string; notDone: string; done: string; markDone: 
   if (activeTab === "books") {
     return { todo: "To read", notDone: "Not read", done: "Read", markDone: "Mark as read", markTodo: "Mark as not read" };
   }
-  if (activeTab === "tabs") {
-    return { todo: "To do", notDone: "Not done", done: "Done", markDone: "Mark as done", markTodo: "Mark as not done" };
-  }
   return { todo: "To watch", notDone: "Not watched", done: "Watched", markDone: "Mark as watched", markTodo: "Mark as not watched" };
 }
 
@@ -539,9 +503,6 @@ function typeIcon(type: MediaType): string {
   switch (type) {
     case "book": return "menu_book";
     case "series": return "live_tv";
-    case "tab": return "tab";
-    case "link": return "link";
-    case "note": return "sticky_note_2";
     default: return "movie";
   }
 }
@@ -566,15 +527,11 @@ function createTypeIconEl(type: MediaType): HTMLElement {
 }
 
 function typeLabel(type: MediaType): string {
-  if (type === "tab") return "Tab";
-  if (type === "link") return "Link";
-  if (type === "note") return "Note";
   return type.charAt(0).toUpperCase() + type.slice(1);
 }
 
 function itemTitle(item: SavedItem): string {
   if (item.type === "book") return formatBookTitlePart(item);
-  if (item.type === "note") return (item.body ?? item.title).trim();
   return item.year ? `${item.title} (${item.year})` : item.title;
 }
 
@@ -586,14 +543,6 @@ function itemSubtitle(item: SavedItem): string {
     const rating = formatRatingLabel(item);
     if (rating) parts.push(rating);
     return parts.join(" · ");
-  }
-
-  if (item.type === "tab" || item.type === "link") {
-    return item.url ?? "";
-  }
-
-  if (item.type === "note") {
-    return "";
   }
 
   const parts: string[] = [];
@@ -703,7 +652,6 @@ function showSectionStatus(
 
 const mediaStatusTimer: { value: ReturnType<typeof setTimeout> | undefined } = { value: undefined };
 const booksStatusTimer: { value: ReturnType<typeof setTimeout> | undefined } = { value: undefined };
-const tabsStatusTimerRef: { value: ReturnType<typeof setTimeout> | undefined } = { value: undefined };
 
 function showMediaStatus(msg: string, err = false, ms = 3500): void {
   showSectionStatus(mediaSettingsStatusEl, mediaSettingsStatusTextEl, mediaSettingsStatusIconEl, mediaStatusTimer, msg, err, ms);
@@ -711,17 +659,12 @@ function showMediaStatus(msg: string, err = false, ms = 3500): void {
 function showBooksStatus(msg: string, err = false, ms = 3500): void {
   showSectionStatus(booksSettingsStatusEl, booksSettingsStatusTextEl, booksSettingsStatusIconEl, booksStatusTimer, msg, err, ms);
 }
-function showTabsSectionStatus(msg: string, err = false, ms = 3500): void {
-  showSectionStatus(tabsSettingsStatusEl, tabsSettingsStatusTextEl, tabsSettingsStatusIconEl, tabsStatusTimerRef, msg, err, ms);
-}
 
 function openSettings(): void {
   mediaSettingsStatusEl.hidden = true;
   booksSettingsStatusEl.hidden = true;
-  tabsSettingsStatusEl.hidden = true;
   if (mediaStatusTimer.value) clearTimeout(mediaStatusTimer.value);
   if (booksStatusTimer.value) clearTimeout(booksStatusTimer.value);
-  if (tabsStatusTimerRef.value) clearTimeout(tabsStatusTimerRef.value);
   appView.hidden = true;
   settingsView.hidden = false;
   syncTabBar();
@@ -1023,24 +966,6 @@ function updateEmptyState(): void {
         Google Search
       </div>
     `;
-  } else if (activeTab === "tabs") {
-    emptyHeadingEl.textContent = "No tabs saved yet";
-    emptyBodyEl.innerHTML =
-      "Paste a URL or write a note in the box above, or click <strong>Save tab</strong> at the top to save the current page.";
-    emptyHintsEl.innerHTML = `
-      <div class="source-chip">
-        <span class="material-symbols-outlined">tab</span>
-        Save tab
-      </div>
-      <div class="source-chip">
-        <span class="material-symbols-outlined">link</span>
-        Paste a link
-      </div>
-      <div class="source-chip">
-        <span class="material-symbols-outlined">sticky_note_2</span>
-        Write a note
-      </div>
-    `;
   } else {
     emptyHeadingEl.textContent = "Nothing saved yet";
     emptyBodyEl.innerHTML =
@@ -1172,10 +1097,6 @@ function createRowActions(item: SavedItem): HTMLElement {
   return actions;
 }
 
-function isTrackable(item: SavedItem): boolean {
-  return item.type !== "tab" && item.type !== "link" && item.type !== "note";
-}
-
 /** Movies are watched in one go, so only series, anime and books have progress. */
 function tracksProgress(item: SavedItem): boolean {
   return item.type === "series" || item.type === "anime" || item.type === "book";
@@ -1234,20 +1155,17 @@ function hoverText(item: SavedItem, li: HTMLElement): string {
 /** Line 2: the facts about the title itself, such as "Movie · 2h 28m · IMDb 8.8 · TMDB 8.4 · PG-13". Short, so it never needs cropping. */
 function factsText(item: SavedItem, trakt?: TraktRating): string {
   const parts = [itemSubtitle(item)];
-  if (isTrackable(item)) {
-    if (item.tmdb?.rating) parts.push(`TMDB ${item.tmdb.rating}`);
-    if (trakt) parts.push(ratingText(trakt));
-    if (item.tmdb?.certification) parts.push(item.tmdb.certification);
-    if (item.bookInfo?.pages) parts.push(`${item.bookInfo.pages} pages`);
-    const olRating = bookRating(item.bookInfo);
-    if (olRating) parts.push(`OL ${olRating.toFixed(1)}`);
-  }
+  if (item.tmdb?.rating) parts.push(`TMDB ${item.tmdb.rating}`);
+  if (trakt) parts.push(ratingText(trakt));
+  if (item.tmdb?.certification) parts.push(item.tmdb.certification);
+  if (item.bookInfo?.pages) parts.push(`${item.bookInfo.pages} pages`);
+  const olRating = bookRating(item.bookInfo);
+  if (olRating) parts.push(`OL ${olRating.toFixed(1)}`);
   return parts.filter(Boolean).join(" · ");
 }
 
 /** Line 3, first half: genres. A short line reads better than a chip each; the full set still works as tags in the filter. */
 function genreParts(item: SavedItem): string[] {
-  if (!isTrackable(item)) return [];
   const genres = genreText(item).split(/[,/|]/).map((g) => g.trim()).filter(Boolean).slice(0, 3);
   return genres.length ? [genres.join(", ")] : [];
 }
@@ -1256,7 +1174,7 @@ function genreParts(item: SavedItem): string[] {
 function personalParts(item: SavedItem): string[] {
   const status = statusOf(item);
   const parts: string[] = [];
-  if (isTrackable(item) && (status === "in_progress" || status === "dropped")) parts.push(statusLabel(status));
+  if (status === "in_progress" || status === "dropped") parts.push(statusLabel(status));
   const progress = progressText(item);
   if (progress) parts.push(progress);
   if (item.myRating) parts.push(`★ ${item.myRating}`);
@@ -1319,7 +1237,7 @@ function createItemLines(item: SavedItem): HTMLElement[] {
   const lines: HTMLElement[] = [];
 
   // On the Media tab a poster hides the type icon, so the line says what it is, in the same quiet text.
-  const typeText = activeTab === "media" && isTrackable(item) ? typeLabel(item.type) : "";
+  const typeText = activeTab === "media" ? typeLabel(item.type) : "";
   const facts = [typeText, factsText(item)].filter(Boolean).join(" · ");
   if (facts) {
     const line = document.createElement("div");
@@ -1408,13 +1326,8 @@ function render(): void {
   const tabCount = tabItems().length;
 
   // The count lives on each tab, so the header stays free for the actions.
-  const isBook = (i: SavedItem) => i.type === "book";
-  const isTabLike = (i: SavedItem) => i.type === "tab" || i.type === "link" || i.type === "note";
-  const counts = {
-    media: allItems.filter((i) => !isBook(i) && !isTabLike(i)).length,
-    books: allItems.filter(isBook).length,
-    tabs: allItems.filter(isTabLike).length,
-  };
+  const books = allItems.filter((i) => i.type === "book").length;
+  const counts = { media: allItems.length - books, books };
   for (const [tab, n] of Object.entries(counts)) {
     const el = shelfTabsEl.querySelector<HTMLElement>(`[data-count="${tab}"]`);
     if (el) el.textContent = n ? String(n) : "";
@@ -1424,7 +1337,6 @@ function render(): void {
   positionSegmentThumb();
 
   filtersEl.hidden = activeTab !== "media";
-  tabsInputRowEl.hidden = activeTab !== "tabs";
 
   const labels = doneLabels();
   const statusText: Record<StatusFilter, string> = {
@@ -1437,26 +1349,22 @@ function render(): void {
   };
   // Searching looks at every status, so the box says All and can't be changed until the search is cleared.
   const searching = searchQuery.trim() !== "";
-  fillOptions(statusFilterEl, availableStatuses().map((v) => [v, statusText[v]]), searching ? "all" : effectiveStatus());
+  fillOptions(statusFilterEl, STATUS_FILTERS.map((v) => [v, statusText[v]]), searching ? "all" : statusFilter);
   statusFilterEl.disabled = searching;
   statusFilterEl.title = searching ? "Search looks at every status" : "";
   renderOrganiseFilters();
-  fillOptions(sortEl, availableSorts().map((v) => [v, SORT_LABELS[v]]), effectiveSort());
-  // Picking something to watch or read doesn't apply to bookmarks.
-  pickRandomBtnEl.hidden = activeTab === "tabs";
+  fillOptions(sortEl, SORTS.map((v) => [v, SORT_LABELS[v]]), sortBy);
   updateFiltersToggle();
   updateSelectionUi();
 
   savePageBtnEl.textContent =
-    activeTab === "books" ? "Save book" :
-    activeTab === "tabs" ? "Save tab" :
-    "Save media";
+    activeTab === "books" ? "Save book" : "Save media";
 
   // The default view hides watched items, which can leave nothing: say so, and where the rest is.
   const hiddenCount = statusFilter === "pending" ? filteredItems({ ignoreStatus: true }).length - items.length : 0;
   filterEmptyTextEl.textContent =
     items.length === 0 && hiddenCount > 0
-      ? `Nothing left to ${activeTab === "books" ? "read" : activeTab === "tabs" ? "do" : "watch"}. Open the filter button and choose All to see the rest.`
+      ? `Nothing left to ${activeTab === "books" ? "read" : "watch"}. Open the filter button and choose All to see the rest.`
       : "No items for this filter";
 
   const showGlobalEmpty = tabCount === 0;
@@ -1505,28 +1413,15 @@ function render(): void {
     });
     li.addEventListener("mouseleave", cancelRowHover);
 
-    const isOpenable = (item.type === "tab" || item.type === "link") && !!item.url;
-
-    if (isOpenable) {
-      body.classList.add("item-body-link");
-      body.title = item.url!;
-    }
-
     li.addEventListener("click", (e) => {
       const target = e.target as HTMLElement;
       if (target.closest('input[type="checkbox"]')) return;
-
-      if (isOpenable && target.closest(".item-body")) {
-        void chrome.tabs.create({ url: item.url });
-        return;
-      }
-
       // Tapping a row shows everything about it. Only the tick box selects.
-      if (!isOpenable) showDetails(item, "info");
+      showDetails(item, "info");
     });
     li.tabIndex = 0;
     li.addEventListener("keydown", (e) => {
-      if (e.target === li && (e.key === "Enter" || e.key === " ") && !isOpenable) {
+      if (e.target === li && (e.key === "Enter" || e.key === " ")) {
         e.preventDefault();
         showDetails(item, "info");
       }
@@ -1983,7 +1878,7 @@ function updateSelectionUi(): void {
 
 /** The filter button shows a dot while the list is narrowed or re-sorted, since the controls are tucked away. */
 function updateFiltersToggle(): void {
-  const active = effectiveStatus() !== effectiveStatusFilter(defaultStatusFilter(defaultView), availableStatuses()) || effectiveSort() !== "newest" || Boolean(tagFilter) || Boolean(listFilter);
+  const active = statusFilter !== defaultStatusFilter(defaultView) || sortBy !== "newest" || Boolean(tagFilter) || Boolean(listFilter);
   toggleFiltersEl.classList.toggle("has-dot", active);
   toggleFiltersEl.title = active ? "Filters and sorting (in use)" : "Filters and sorting";
 }
@@ -1991,10 +1886,8 @@ function updateFiltersToggle(): void {
 function renderKeepStatus(): void {
   keepMediaEnabledEl.checked = keepSettings.mediaEnabled;
   keepBooksEnabledEl.checked = keepSettings.booksEnabled;
-  keepTabsEnabledEl.checked = keepSettings.tabsEnabled;
   keepMediaUrlEl.value = keepSettings.mediaNoteUrl ?? "";
   keepBooksUrlEl.value = keepSettings.booksNoteUrl ?? "";
-  keepTabsUrlEl.value = keepSettings.tabsNoteUrl ?? "";
 
   keepMediaStatusEl.textContent = linkedText(keepSettings.mediaNoteId, keepSettings.mediaNoteUrl);
   keepMediaStatusEl.classList.toggle("linked", isLikelyValidKeepNoteId(keepSettings.mediaNoteId));
@@ -2002,16 +1895,12 @@ function renderKeepStatus(): void {
   keepBooksStatusEl.textContent = linkedText(keepSettings.booksNoteId, keepSettings.booksNoteUrl);
   keepBooksStatusEl.classList.toggle("linked", isLikelyValidKeepNoteId(keepSettings.booksNoteId));
 
-  keepTabsStatusEl.textContent = linkedText(keepSettings.tabsNoteId, keepSettings.tabsNoteUrl);
-  keepTabsStatusEl.classList.toggle("linked", isLikelyValidKeepNoteId(keepSettings.tabsNoteId));
-
   // The card header says at a glance how many lists are linked and on.
   const active = [
     [keepSettings.mediaEnabled, keepSettings.mediaNoteId],
     [keepSettings.booksEnabled, keepSettings.booksNoteId],
-    [keepSettings.tabsEnabled, keepSettings.tabsNoteId],
   ].filter(([on, id]) => on && isLikelyValidKeepNoteId(id as string | undefined)).length;
-  keepSummaryEl.textContent = active ? `${active} of 3 on` : "Not set up";
+  keepSummaryEl.textContent = active ? `${active} of 2 on` : "Not set up";
   keepSummaryEl.classList.toggle("is-ok", active > 0);
   updateSyncButton();
 }
@@ -2035,12 +1924,10 @@ async function loadKeepSettings(): Promise<void> {
   }
 }
 
-type KeepSection = "media" | "books" | "tabs";
+type KeepSection = "media" | "books";
 
 function sectionShowFn(section: KeepSection) {
-  if (section === "media") return showMediaStatus;
-  if (section === "books") return showBooksStatus;
-  return showTabsSectionStatus;
+  return section === "media" ? showMediaStatus : showBooksStatus;
 }
 
 async function persistSection(section: KeepSection): Promise<boolean> {
@@ -2048,9 +1935,7 @@ async function persistSection(section: KeepSection): Promise<boolean> {
   const settings =
     section === "media"
       ? { mediaEnabled: keepMediaEnabledEl.checked, mediaNoteUrl: keepMediaUrlEl.value }
-      : section === "books"
-        ? { booksEnabled: keepBooksEnabledEl.checked, booksNoteUrl: keepBooksUrlEl.value }
-        : { tabsEnabled: keepTabsEnabledEl.checked, tabsNoteUrl: keepTabsUrlEl.value };
+      : { booksEnabled: keepBooksEnabledEl.checked, booksNoteUrl: keepBooksUrlEl.value };
   try {
     const response = await sendToBackground({ action: "setKeepSettings", settings });
     if (response.ok && "settings" in response) {
@@ -2076,10 +1961,7 @@ async function testKeep(target: KeepSection): Promise<void> {
   const saved = await persistSection(target);
   if (!saved) return;
 
-  const noteId =
-    target === "books" ? keepSettings.booksNoteId
-    : target === "tabs" ? keepSettings.tabsNoteId
-    : keepSettings.mediaNoteId;
+  const noteId = target === "books" ? keepSettings.booksNoteId : keepSettings.mediaNoteId;
 
   if (!isLikelyValidKeepNoteId(noteId)) {
     show("Paste the full Keep list URL from your browser (the long #LIST/… link).", true, 8000);
@@ -2141,7 +2023,6 @@ function setSaveButtonBusy(busy: boolean): void {
   savePageBtnEl.textContent = busy
     ? "Saving…"
     : activeTab === "books" ? "Save book"
-    : activeTab === "tabs" ? "Save tab"
     : "Save media";
 }
 
@@ -2203,57 +2084,6 @@ async function saveCurrentPage(): Promise<void> {
   }
 }
 
-async function saveTabInput(): Promise<void> {
-  const value = tabInputEl.value.trim();
-  if (!value) {
-    showStatus("Type a URL or note first.", true);
-    tabInputEl.focus();
-    return;
-  }
-
-  const item = isHttpUrl(value) ? linkItem(value) : noteItem(value);
-
-  try {
-    const response = await sendToBackground({ action: "save", item });
-    if (!response?.ok) {
-      showStatus(response?.error ?? "Failed to save.", true);
-      return;
-    }
-    const keep = "keep" in response ? response.keep : undefined;
-    if ("duplicate" in response && response.duplicate) {
-      showSaveResult("Already saved", keep);
-    } else {
-      tabInputEl.value = "";
-      await loadItems();
-      showSaveResult("Saved", keep);
-    }
-  } catch (err) {
-    showStatus(err instanceof Error ? err.message : "Failed to save.", true);
-  }
-}
-
-async function saveCurrentTab(): Promise<void> {
-  setSaveButtonBusy(true);
-  try {
-    const response = await sendToBackground({ action: "saveTab" });
-    if (!response?.ok) {
-      showStatus(response?.error ?? "Failed to save tab.", true);
-      return;
-    }
-    const keep = "keep" in response ? response.keep : undefined;
-    if ("duplicate" in response && response.duplicate) {
-      showSaveResult("Tab already saved", keep);
-    } else {
-      await loadItems();
-      showSaveResult("Tab saved", keep);
-    }
-  } catch (err) {
-    showStatus(err instanceof Error ? err.message : "Failed to save tab.", true);
-  } finally {
-    setSaveButtonBusy(false);
-  }
-}
-
 async function updateItemFields(
   id: string,
   changes: EditableFields & UserFields & { done?: boolean }
@@ -2307,18 +2137,10 @@ async function syncToKeep(ids: string[]): Promise<void> {
 /* ── Edit dialog ─────────────────────────────────────────── */
 
 /** Fields with the same `group` share a row; `wide` ones take more of it. */
-type EditFieldSpec = { key: keyof EditableFields; label: string; multiline?: boolean; group?: string; wide?: boolean };
+type EditFieldSpec = { key: keyof EditableFields; label: string; group?: string; wide?: boolean };
 
 function editFieldsFor(item: SavedItem): EditFieldSpec[] {
   switch (item.type) {
-    case "note":
-      return [{ key: "body", label: "Note", multiline: true }];
-    case "tab":
-    case "link":
-      return [
-        { key: "title", label: "Title" },
-        { key: "url", label: "URL" },
-      ];
     case "book":
       return [
         { key: "title", label: "Title" },
@@ -2340,12 +2162,11 @@ function buildEditField(spec: EditFieldSpec, value: string): HTMLElement {
   const label = document.createElement("label");
   label.className = spec.wide ? "edit-field edit-field-wide" : "edit-field";
   label.textContent = spec.label;
-  const input = document.createElement(spec.multiline ? "textarea" : "input");
+  const input = document.createElement("input");
   input.name = spec.key;
   if (spec.key === "durationOrSeasons") input.placeholder = "2h 28m or 3 seasons";
   input.value = value;
-  if (input instanceof HTMLTextAreaElement) input.rows = 4;
-  else input.type = spec.key === "url" ? "url" : "text";
+  input.type = "text";
   label.append(input);
   return label;
 }
@@ -2358,7 +2179,7 @@ function openEditDialog(item: SavedItem): void {
 
   const groups = new Map<string, HTMLElement>();
   for (const spec of editFieldsFor(item)) {
-    const value = spec.key === "body" ? (item.body ?? item.title) : (item[spec.key] ?? "");
+    const value = item[spec.key] ?? "";
     const field = buildEditField(spec, value);
     if (!spec.group) {
       editFieldsEl.append(field);
@@ -2430,34 +2251,32 @@ function appendPersonalFields(item: SavedItem): void {
 
   // With seasons tracked, "Total episodes" shares a row with List further down, to save a line.
   let totalField: HTMLElement | undefined;
-  if (isTrackable(item)) {
-    const statuses: ItemStatus[] = ["plan", "in_progress", "done", "dropped"];
-    const ratings: Array<[string, string]> = [["", "No rating"]];
-    for (let n = 10; n >= 1; n--) ratings.push([String(n), `${n}/10`]);
+  const statuses: ItemStatus[] = ["plan", "in_progress", "done", "dropped"];
+  const ratings: Array<[string, string]> = [["", "No rating"]];
+  for (let n = 10; n >= 1; n--) ratings.push([String(n), `${n}/10`]);
+  editFieldsEl.append(
+    row(
+      buildSelectField("status", "Status", statuses.map((s) => [s, statusLabel(s)]), statusOf(item)),
+      buildSelectField("myRating", "My rating", ratings, item.myRating ? String(item.myRating) : "")
+    )
+  );
+  if (tracksProgress(item) && item.type !== "book" && seasonTotals(item)) {
+    editFieldsEl.append(buildSeasonBlock(item));
+    totalField = buildTextField("progressTotal", "Total episodes", String(item.progressTotal ?? ""), "number", autoTotalLabel(item));
+  } else if (tracksProgress(item)) {
     editFieldsEl.append(
       row(
-        buildSelectField("status", "Status", statuses.map((s) => [s, statusLabel(s)]), statusOf(item)),
-        buildSelectField("myRating", "My rating", ratings, item.myRating ? String(item.myRating) : "")
+        buildTextField("progressCurrent", item.type === "book" ? "Pages read" : "Episodes done", String(item.progressCurrent ?? ""), "number"),
+        buildTextField(
+          "progressTotal",
+          item.type === "book" ? "Total pages" : "Total episodes",
+          String(item.progressTotal ?? ""),
+          "number",
+          // Left empty, the total comes from TMDB or the page automatically.
+          autoTotalLabel(item)
+        )
       )
     );
-    if (tracksProgress(item) && item.type !== "book" && seasonTotals(item)) {
-      editFieldsEl.append(buildSeasonBlock(item));
-      totalField = buildTextField("progressTotal", "Total episodes", String(item.progressTotal ?? ""), "number", autoTotalLabel(item));
-    } else if (tracksProgress(item)) {
-      editFieldsEl.append(
-        row(
-          buildTextField("progressCurrent", item.type === "book" ? "Pages read" : "Episodes done", String(item.progressCurrent ?? ""), "number"),
-          buildTextField(
-            "progressTotal",
-            item.type === "book" ? "Total pages" : "Total episodes",
-            String(item.progressTotal ?? ""),
-            "number",
-            // Left empty, the total comes from TMDB or the page automatically.
-            autoTotalLabel(item)
-          )
-        )
-      );
-    }
   }
 
   editFieldsEl.append(buildTextField("tags", "Tags (comma separated)", (item.tags ?? []).join(", "), "text", "weekend, rewatch"));
@@ -2466,20 +2285,18 @@ function appendPersonalFields(item: SavedItem): void {
   const listField = buildTextField("list", "List", item.list ?? "", "text", "e.g. Weekend watch");
   editFieldsEl.append(totalField ? row(totalField, listField) : listField);
 
-  if (isTrackable(item)) {
-    const label = document.createElement("label");
-    label.className = "edit-field";
-    label.textContent = "Review";
-    const area = document.createElement("textarea");
-    area.name = "review";
-    area.rows = 2;
-    area.placeholder = "What did you think?";
-    area.value = item.review ?? "";
-    label.append(area);
-    editFieldsEl.append(label);
-    editFieldsEl.append(buildTmdbBlock(item.id));
-    editFieldsEl.append(buildBookBlock(item.id));
-  }
+  const label = document.createElement("label");
+  label.className = "edit-field";
+  label.textContent = "Review";
+  const area = document.createElement("textarea");
+  area.name = "review";
+  area.rows = 2;
+  area.placeholder = "What did you think?";
+  area.value = item.review ?? "";
+  label.append(area);
+  editFieldsEl.append(label);
+  editFieldsEl.append(buildTmdbBlock(item.id));
+  editFieldsEl.append(buildBookBlock(item.id));
 }
 
 /** One number box per season, with a button that fills a season in. Changing any box updates the status to match. */
@@ -2835,24 +2652,20 @@ function renderPrefs(): void {
   searchMode = storedChoice<SearchMode>("keepshelf.searchOnline", [...SEARCH_MODES], DEFAULT_SEARCH_MODE);
   prefSearchOnlineEl.value = searchMode;
   showBooks = sectionOn(SECTION_KEYS.books);
-  showTabs = sectionOn(SECTION_KEYS.tabs);
   prefShowBooksEl.checked = showBooks;
-  prefShowTabsEl.checked = showTabs;
   applySections();
   render();
   const on = askRatingEnabled();
   prefAskRatingEl.checked = on;
   // The collapsed row says which tabs are on the shelf, the one thing here that changes what you see.
-  generalSummaryEl.textContent = ["Media", showBooks ? "Books" : "", showTabs ? "Tabs" : ""].filter(Boolean).join(" · ");
+  generalSummaryEl.textContent = showBooks ? "Media · Books" : "Media";
 }
 
 const prefStartEl = document.getElementById("pref-start") as HTMLSelectElement;
 const prefDefaultViewEl = document.getElementById("pref-default-view") as HTMLSelectElement;
 const prefSearchOnlineEl = document.getElementById("pref-search-online") as HTMLSelectElement;
 const prefShowBooksEl = document.getElementById("pref-show-books") as HTMLInputElement;
-const prefShowTabsEl = document.getElementById("pref-show-tabs") as HTMLInputElement;
 prefShowBooksEl.checked = showBooks;
-prefShowTabsEl.checked = showTabs;
 
 function setSection(key: string, on: boolean): void {
   try {
@@ -2861,13 +2674,11 @@ function setSection(key: string, on: boolean): void {
     /* the choice just won't be remembered */
   }
   showBooks = sectionOn(SECTION_KEYS.books);
-  showTabs = sectionOn(SECTION_KEYS.tabs);
   applySections();
   render();
 }
 
 prefShowBooksEl.addEventListener("change", () => setSection(SECTION_KEYS.books, prefShowBooksEl.checked));
-prefShowTabsEl.addEventListener("change", () => setSection(SECTION_KEYS.tabs, prefShowTabsEl.checked));
 prefStartEl.value = startMode;
 prefDefaultViewEl.value = defaultView;
 prefSearchOnlineEl.value = searchMode;
@@ -3934,7 +3745,7 @@ type DetailMode = "pick" | "info";
 /** The small labels under an item's title on its card: kind, status, progress, your rating, list and tags. */
 function detailChips(item: SavedItem): Array<{ text: string; className: string }> {
   const chips: Array<{ text: string; className: string }> = [];
-  if (isTrackable(item)) chips.push({ text: typeLabel(item.type), className: `pick-chip type-${item.type}` });
+  chips.push({ text: typeLabel(item.type), className: `pick-chip type-${item.type}` });
   chips.push({ text: statusLabel(statusOf(item)), className: "pick-chip" });
   const progress = progressText(item);
   if (progress) chips.push({ text: progress, className: "pick-chip" });
@@ -4074,7 +3885,7 @@ function showDetails(item: SavedItem, mode: DetailMode): void {
   );
   pickWatchEl.hidden = pickWatchEl.childElementCount === 0;
 
-  pickOpenEl.hidden = !isHttpUrl(item.url ?? item.sourceUrl ?? "");
+  pickOpenEl.hidden = !isHttpUrl(item.sourceUrl ?? "");
   pickFooterEl.hidden = false;
   pickDialogEl.hidden = false;
 
@@ -4618,7 +4429,7 @@ pickStartEl.addEventListener("click", async () => {
 });
 pickOpenEl.addEventListener("click", () => {
   const item = allItems.find((i) => i.id === pickedId);
-  const url = item?.url ?? item?.sourceUrl;
+  const url = item?.sourceUrl;
   if (url) void chrome.tabs.create({ url });
 });
 
@@ -5151,7 +4962,7 @@ document.getElementById("selection-clear")!.addEventListener("click", () => {
 shelfTabsEl.addEventListener("click", (e) => {
   const btn = (e.target as HTMLElement).closest<HTMLButtonElement>(".shelf-tab");
   if (!btn) return;
-  const tab = btn.dataset.tab as "media" | "books" | "tabs" | undefined;
+  const tab = btn.dataset.tab as "media" | "books" | undefined;
   if (!tab || tab === activeTab) return;
   activeTab = tab;
   activeFilter = "all";
@@ -5164,7 +4975,6 @@ shelfTabsEl.addEventListener("click", (e) => {
   filtersEl.querySelectorAll(".filter").forEach((f) => {
     f.classList.toggle("active", (f as HTMLElement).dataset.filter === "all");
   });
-  tabInputEl.value = "";
   rememberView();
   render();
 });
@@ -5181,22 +4991,21 @@ filtersEl.addEventListener("click", (e) => {
 });
 
 /**
- * Shows only the tabs that are switched on, and no tab bar at all when Media is all that is left. If the tab you were
- * on has been switched off, you land on Media.
+ * Shows the Books tab only when it is switched on, and no tab bar at all when Media is all that is left. If you were
+ * on Books when it was switched off, you land on Media.
  */
 function applySections(): void {
-  const visible: Record<string, boolean> = { media: true, books: showBooks, tabs: showTabs };
+  const visible: Record<string, boolean> = { media: true, books: showBooks };
   shelfTabsEl.querySelectorAll<HTMLElement>(".shelf-tab").forEach((t) => {
     t.hidden = !visible[t.dataset.tab ?? ""];
   });
-  shelfTabsEl.hidden = !showBooks && !showTabs;
+  shelfTabsEl.hidden = !showBooks;
   positionSegmentThumb();
   if (!visible[activeTab]) {
     activeTab = "media";
     activeFilter = "all";
     tagFilter = "";
     listFilter = "";
-    tabInputEl.value = "";
     syncShelfUi();
     rememberView();
   }
@@ -5210,17 +5019,8 @@ function syncShelfUi(): void {
 }
 
 document.getElementById("save-page")!.addEventListener("click", () => {
-  // On the Tabs shelf the button saves the page you are on as a bookmark, whatever site it is.
-  // Elsewhere it reads a movie, series or book from the page.
-  void (activeTab === "tabs" ? saveCurrentTab() : saveCurrentPage());
-});
-
-document.getElementById("tab-input-save")!.addEventListener("click", () => {
-  void saveTabInput();
-});
-
-tabInputEl.addEventListener("keydown", (e) => {
-  if (e.key === "Enter") void saveTabInput();
+  // Reads a movie, series, anime or book from the page you are on.
+  void saveCurrentPage();
 });
 
 copyItemsEl.addEventListener("click", () => {
@@ -5231,12 +5031,6 @@ copyItemsEl.addEventListener("click", () => {
 
 /** The statuses to offer for the tab you are on, in the words that tab uses. */
 function bulkStatusChoices(): Array<{ status: ItemStatus; label: string; icon: string }> {
-  if (activeTab === "tabs") {
-    return [
-      { status: "done", label: "Done", icon: "check_circle" },
-      { status: "plan", label: "To do", icon: "radio_button_unchecked" },
-    ];
-  }
   const books = activeTab === "books";
   return [
     { status: "done", label: books ? "Read" : "Watched", icon: "check_circle" },
@@ -5334,7 +5128,7 @@ document.getElementById("clear-all")!.addEventListener("click", async () => {
   const confirmed = await showConfirm({
     title: "Delete everything?",
     message:
-      "This removes every item from Kept, including Books and Tabs even if they are switched off. Your Google Keep lists are not affected. This can't be undone.",
+      "This removes every item from Kept, including Books even if they are switched off. Your Google Keep lists are not affected. This can't be undone.",
     confirmLabel: "Delete all",
     cancelLabel: "Cancel",
   });
@@ -5389,10 +5183,8 @@ document.getElementById("status-close")!.addEventListener("click", () => {
 
 document.getElementById("keep-save-media")!.addEventListener("click", () => { void saveSection("media"); });
 document.getElementById("keep-save-books")!.addEventListener("click", () => { void saveSection("books"); });
-document.getElementById("keep-save-tabs")!.addEventListener("click", () => { void saveSection("tabs"); });
 document.getElementById("keep-test-media")!.addEventListener("click", () => { void testKeep("media"); });
 document.getElementById("keep-test-books")!.addEventListener("click", () => { void testKeep("books"); });
-document.getElementById("keep-test-tabs")!.addEventListener("click", () => { void testKeep("tabs"); });
 
 if (isTabView) {
   document.body.classList.add("in-tab");

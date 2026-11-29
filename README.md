@@ -69,9 +69,8 @@
 |---|---|
 | **What it does** | Reads title metadata from supported pages and saves a clean, formatted entry to your local shelf with one click |
 | **Beyond saving** | Tags, custom lists, personal ratings and reviews, watch/read progress (down to each season), release reminders, a random "what next" picker, a stats dashboard, and Undo for deletes and merges |
-| **Also works as** | A lightweight bookmark manager for tabs, links and notes |
 | **Where data lives** | Locally in Chrome storage on your device. Optional sync to your own Google Keep notes, optional TMDB lookups, and optional book details from Open Library with your own free token |
-| **Who it is for** | Anyone keeping a watchlist, reading list, anime list or link collection without copy-pasting or tab-hoarding |
+| **Who it is for** | Anyone keeping a watchlist, reading list or anime list without copy-pasting or tab-hoarding |
 | **Setup time** | About 2 minutes to load the extension, about 5 more to link Keep notes if you want sync |
 | **Cost** | Free and open source. No accounts, no API keys, no cloud backend |
 
@@ -90,7 +89,6 @@
 - [Release reminders](#release-reminders)
 - [Book info](#book-info)
 - [Supported sources](#supported-sources)
-- [Tabs, links and notes](#tabs-links-and-notes)
 - [Output format](#output-format)
 - [Installation](#installation)
 - [Usage guide](#usage-guide)
@@ -168,7 +166,7 @@ flowchart LR
 
 ### Save in one click
 
-Click **Save page** in the popup, press `Alt+Shift+S`, or right-click a page, link or selected text and choose **Save … to Kept**. The toolbar badge shows `+` when a page can be saved and `✓` when it is already on your shelf.
+Click **Save page** in the popup, press `Alt+Shift+S`, or right-click the page and choose **Save page to Kept**. The toolbar badge shows `+` when a page can be saved and `✓` when it is already on your shelf.
 
 | Type | What gets captured |
 |------|--------------------|
@@ -176,15 +174,17 @@ Click **Save page** in the popup, press `Alt+Shift+S`, or right-click a page, li
 | **Series** | Title, year, latest season count, rating |
 | **Anime** | Title, year, episode count, MAL score |
 | **Books** | Title, author, published year, Goodreads or BookFilter rating |
-| **Tabs, links, notes** | Title and URL, or note text (see [Tabs, links and notes](#tabs-links-and-notes)) |
 
-### Three-tab shelf
+### Two shelves
 
-| Tab | Stores |
-|-----|--------|
+| Shelf | Stores |
+|-------|--------|
 | **Media** | Movies, series and anime (filter by type) |
 | **Books** | Books from any source |
-| **Tabs** | Saved tabs, links and notes |
+
+**Books is optional.** If you only keep movies, series and anime, switch it off in **Settings > Shelf & views** (under **Shelves**). The Books tab disappears, and with it the whole tab bar, so the list gets more room. Nothing is deleted: your books stay exactly as they are and are back the moment you switch Books on again. Backups still include them, and a book you save while Books is off is kept (the message says so).
+
+> **Upgrading from 1.x:** version 2.0 removed the Tabs shelf (saved tabs, links and notes). Those items are deleted when the extension updates, so export a JSON backup first (Settings > Backup & import) if you want to keep a copy.
 
 ### Rate, tag and track
 
@@ -202,7 +202,7 @@ The search box on the **Media** tab filters your shelf as you type. When what yo
   - **Show a "Search TMDB" row** (the default): nothing is sent until you tap the row.
   - **Also search by itself when nothing matches**: if at least three letters match nothing on your shelf, Kept searches TMDB a moment after you stop typing. Words are only sent in this case.
   - **Off**: the row never appears and nothing is sent.
-- The Books and Tabs tabs don't search online.
+- The Books shelf doesn't search online.
 
 ### Trailer
 
@@ -232,14 +232,14 @@ Deleted something by mistake, or merged the wrong duplicates? An **Undo** button
 
 ### Find things fast
 
-- **Search** across title, author, genre, URL, notes, tags, lists and your reviews
+- **Search** across title, author, genre, tags, lists and your reviews
 - **Filter** by type, status, tag and list. Kept opens with watched items hidden (see [Default view](#default-view-hide-what-youve-watched))
 - **Sort** by newest, oldest, title, year, source rating or your own rating
 - **Poster and cover thumbnails** next to each item. **Tap a row** to open a card with everything about it: the full description, your status, rating, tags and review, a **Watch** button for each [watch site](#watch-sites) you added, and **Open page** to jump back to where you saved it. Only the tick box selects a row. Hovering a row still shows a short preview
 
 ### Duplicate protection
 
-- Saving the same title, URL or note twice shows "Already saved" and skips it, locally and in Keep.
+- Saving the same title twice shows "Already saved" and skips it, locally and in Keep.
 - Near-matches such as "The Office (US)" and "Office" are flagged when you save, and a **Duplicates** panel in Settings lets you review and merge them.
 
 ### Genres, ratings and info from TMDB
@@ -264,7 +264,7 @@ Export your whole shelf as JSON (optionally with your settings), import a Kept b
 
 ### Change many at once
 
-Tick some rows and the **done-all** button appears next to the copy button. It sets every ticked title to **Watched**, **In progress**, **To watch** or **Dropped** (on Books: Read, Reading, To read, Dropped; on Tabs: Done or To do) in one go, the same as changing each card: finish dates are kept or set, and a show marked Watched remembers its season count for new-season reminders. **Undo** puts them back. With Trakt sync on, the change is sent like any other.
+Tick some rows and the **done-all** button appears next to the copy button. It sets every ticked title to **Watched**, **In progress**, **To watch** or **Dropped** (on Books: Read, Reading, To read, Dropped) in one go, the same as changing each card: finish dates are kept or set, and a show marked Watched remembers its season count for new-season reminders. **Undo** puts them back. With Trakt sync on, the change is sent like any other.
 
 ### Clipboard export
 
@@ -295,7 +295,7 @@ For series, anime and books you can also record progress, such as episodes done 
 
 ### Default view: hide what you've watched
 
-Kept opens on **Not watched**: what is still to watch or in progress. Watched and dropped items stay out of the way, so the list is what you actually want to pick from. (On Books it is "Not read", on Tabs it is "To do".)
+Kept opens on **Not watched**: what is still to watch or in progress. Watched and dropped items stay out of the way, so the list is what you actually want to pick from. (On Books it is "Not read".)
 
 - **Searching looks at everything.** While there is something in the search box, the status filter steps aside (the status box shows **All** and is greyed out), so a title is found whether it is to watch, in progress, watched or dropped. Clear the box and your status choice, or the default view, is back.
 - To see everything for a while, open the filter button next to the search box and pick **All** in the status list. The next time you open Kept it is back to the default view.
@@ -534,22 +534,6 @@ Notes:
 
 ---
 
-## Tabs, links and notes
-
-**Books and Tabs are optional.** If you only keep movies, series and anime, switch them off in **Settings > Shelf & views** (under **Tabs on the shelf**). The tab disappears, and with both off the whole tab bar goes, so the list gets more room. Nothing is deleted: your books, saved pages, links and notes stay exactly as they are, and are all back the moment you switch the tab on again. Backups still include them, and a book you save while Books is off is kept (the message says so).
-
-The **Tabs** shelf is a lightweight bookmark manager. Switch to the **Tabs** tab in the popup.
-
-- **Save tab** (the button at the top) bookmarks the page you are on, with its title and URL. It works on any website.
-- **Paste a URL** into the input box and click **Save** to store it as a link.
-- **Type any other text** and click **Save** to store it as a note.
-- **Click a saved tab or link** to reopen it in a new tab.
-- Tabs, links and notes can be tagged and put in lists like everything else.
-
-Anything not on the supported-sources list can still be saved this way.
-
----
-
 ## Output format
 
 Every saved item becomes one line. These are the formats Kept produces, and what the copy icon and Keep sync use:
@@ -644,21 +628,16 @@ Then click **Reload** on the Kept card at `chrome://extensions`.
 1. Save your TMDB token, then switch on **Release reminders** under **Settings > TMDB**.
 2. Click **Check for releases now** to see it work.
 
-### Save a tab or bookmark
-
-1. Switch to the **Tabs** tab.
-2. Click **Save tab** at the top, or paste a URL or note and click **Save**.
-
 ### Manage your shelf
 
 1. Use the filter chips, status, tag and list dropdowns, search box and sort menu to narrow the view.
-2. Tick the box on each item (tapping a row opens its card instead), then use the copy icon, the cloud icon to sync them to Keep, or the trash icon to delete them (you can **Undo** for a few seconds). The sync button only appears when the Keep list for the tab you are on (Media, Books or Tabs) is switched on in Settings, so it stays out of the way if you don't use Keep.
+2. Tick the box on each item (tapping a row opens its card instead), then use the copy icon, the cloud icon to sync them to Keep, or the trash icon to delete them (you can **Undo** for a few seconds). The sync button only appears when the Keep list for the shelf you are on (Media or Books) is switched on in Settings, so it stays out of the way if you don't use Keep.
 3. **Delete everything**, at the bottom of **Settings > Backup & import**, empties your shelf. Keep notes are never affected.
 
 ### Configure Keep sync
 
 1. Open **Settings** (gear icon).
-2. Paste the full Keep note URL for each section (Media, Books, Tabs).
+2. Paste the full Keep note URL for each section (Media, Books).
 3. Turn on the toggle for each section you want synced, and click **Save**.
 4. Click **Test** while signed into Keep in Chrome.
 
@@ -676,7 +655,6 @@ In [Google Keep](https://keep.google.com), create checklist notes (enable **Show
 |------|----------|
 | **Media watchlist** | Movies, series and anime |
 | **Books list** | Books from any source |
-| **Tabs list** | Saved tabs, links and notes |
 
 You can paste the same URL into several sections if you prefer one list.
 
@@ -699,7 +677,7 @@ Open **Settings**, paste the URL into the matching field, turn on the toggle, cl
 | Step | Behaviour |
 |------|-----------|
 | Local save | The item is stored in Kept first, always |
-| Routing | Movies, series and anime go to the Media note, books to the Books note, tabs, links and notes to the Tabs note |
+| Routing | Movies, series and anime go to the Media note, books to the Books note |
 | Background sync | Keep opens in a hidden tab, so you stay on your current page |
 | Duplicate skip | Identical lines are not added twice |
 | Failure | The item stays on your shelf with a retry icon. Click it, or use **Sync selected** |
@@ -899,7 +877,7 @@ Yes. The local shelf is fully independent. Keep sync is optional and off by defa
 
 **Can I use one Keep note for everything?**
 
-Yes. Paste the same Keep URL into the Media, Books and Tabs fields.
+Yes. Paste the same Keep URL into the Media and Books fields.
 
 **Do I need an account or a key for book info?**
 
@@ -955,7 +933,7 @@ Not yet. Download the latest ZIP from the [Releases page](../../releases/latest)
 
 **Can I save a page that is not supported?**
 
-Yes. Use the **Tabs** shelf: **Save tab** bookmarks any URL.
+No. Kept saves movies, series, anime and books from the [supported sources](#supported-sources). On any other page, Save page says there is nothing to save. (Version 1.x had a Tabs shelf for bookmarks; 2.0 removed it.)
 
 **Why did my Keep line disappear after closing the note?**
 

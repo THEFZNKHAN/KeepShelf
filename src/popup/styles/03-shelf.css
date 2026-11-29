@@ -208,22 +208,6 @@
   background: var(--tint-fill);
 }
 
-/* ── Tabs: paste a link or note ── */
-
-.tabs-input-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.tab-input {
-  flex: 1;
-}
-
-.tabs-input-row .btn {
-  height: 34px;
-}
-
 /* ── Filters popover ── */
 
 .popover {
@@ -478,17 +462,6 @@
 .list-item.done .item-title {
   color: var(--label-2);
   font-weight: 500;
-}
-
-.item-body-link .item-title {
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-underline-offset: 2px;
-  transition: text-decoration-color var(--fast) var(--ease);
-}
-
-.list-item:hover .item-body-link .item-title {
-  text-decoration-color: var(--label-3);
 }
 
 .item-meta-text {

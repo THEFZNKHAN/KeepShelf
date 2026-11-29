@@ -117,7 +117,6 @@ test("onlineSearchState: the row for media with something typed, automatic only 
   assert.deepEqual(state({}), { offer: true, auto: false, query: "dark matter" });
   assert.equal(state({ mode: "off" }).offer, false);
   assert.equal(state({ tab: "books" }).offer, false);
-  assert.equal(state({ tab: "tabs" }).offer, false);
   assert.equal(state({ query: "d" }).offer, false, "one letter is not a search");
   assert.equal(state({ query: "   " }).offer, false);
   assert.equal(state({ query: "  dark   matter  " }).query, "dark matter", "spaces tidied");

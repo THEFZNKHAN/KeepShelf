@@ -64,7 +64,6 @@ test("dueReminders skips finished and dropped items, and items without dates", (
     show("dropped", 0, { status: "dropped" }),
     show("watching", 0, { status: "in_progress" }),
     show("nodate", 0, { tmdb: { id: 1, kind: "tv", genres: [], fetchedAt: NOW } }),
-    { id: "tab", title: "t", type: "tab", subtitle: "", googleQuery: "", sourceUrl: "", savedAt: 1 },
   ];
   assert.deepEqual(dueReminders(items, NOW, {}).map((d) => d.item.id), ["watching"]);
 });

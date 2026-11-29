@@ -89,7 +89,7 @@ Kept/
 │   │   │                      #   (00-tokens.css holds the colours, light and dark, and the @font-face rules)
 │   │   ├── fonts/             # Bundled .woff2 fonts: Geist, and the Material Symbols Rounded subset
 │   │   ├── icon-names.txt     # Every icon name the popup uses; the icon font is cut down to these
-│   │   ├── popup.ts           # Shelf UI, settings, tab/link/note input, undo toast
+│   │   ├── popup.ts           # Shelf UI, settings, undo toast
 │   │   ├── stats-view.ts      # Stats dashboard charts
 │   │   └── tag-picker.ts      # Scrollable tag filter dropdown
 │   └── shared/
@@ -138,7 +138,7 @@ Kept/
 │       ├── trakt.ts           # Trakt parser (client-rendered JSON-LD)
 │       ├── media-jsonld.ts    # Shared JSON-LD helpers for Movie / TVSeries pages
 │       ├── watch-sites.ts     # Watch sites: learn an address pattern from one example, build exact links
-│       ├── items.ts           # Builders for tab, link and note items
+│       ├── items.ts           # NewItem type, URL check, and removal of the old Tabs item types
 │       ├── import.ts          # Backup JSON, Letterboxd and Goodreads CSV import
 │       ├── settings-backup.ts # Settings that travel with a backup: collect, validate, describe (pure)
 

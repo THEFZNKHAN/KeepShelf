@@ -73,7 +73,6 @@ test("the rating box is offered for things you watch or read, and only when enab
     assert.equal(shouldAskForRating({ type }, true), true, type);
     assert.equal(shouldAskForRating({ type }, false), false, `${type} when off`);
   }
-  for (const type of ["tab", "link", "note"]) assert.equal(shouldAskForRating({ type }, true), false, type);
 });
 
 const seasonItem = { status: "plan", done: false, tmdb: { id: 1, kind: "tv", genres: [], fetchedAt: 1, seasonEpisodes: [10, 8, 6] } };

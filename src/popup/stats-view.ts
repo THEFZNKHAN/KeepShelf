@@ -12,9 +12,6 @@ const TYPE_NAMES: Record<MediaType, string> = {
   series: "Series",
   anime: "Anime",
   book: "Books",
-  tab: "Tabs",
-  link: "Links",
-  note: "Notes",
 };
 
 interface Datum {

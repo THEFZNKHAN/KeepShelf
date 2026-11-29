@@ -63,17 +63,6 @@ test("book line includes author, year and Goodreads rating", () => {
   assert.equal(line, "Dune (Frank Herbert) | 1965 | GR 4.3");
 });
 
-test("tabs, links and notes", () => {
-  assert.equal(
-    formatItemLine({ ...base, type: "tab", title: "Example", url: "https://example.com", sourceUrl: "" }),
-    "Example | https://example.com"
-  );
-  assert.equal(
-    formatItemLine({ ...base, type: "note", title: "Buy milk", body: "  Buy milk today  ", sourceUrl: "" }),
-    "Buy milk today"
-  );
-});
-
 test("seasons are abbreviated, other durations pass through", () => {
   assert.equal(formatDurationOrSeasons("3 seasons"), "S03");
   assert.equal(formatDurationOrSeasons("12 Seasons"), "S12");
@@ -82,10 +71,10 @@ test("seasons are abbreviated, other durations pass through", () => {
 
 test("items list joins lines with newlines", () => {
   const items = [
-    { ...base, type: "note", title: "a", body: "a", sourceUrl: "" },
-    { ...base, type: "note", title: "b", body: "b", sourceUrl: "" },
+    { ...base, type: "movie", title: "Heat", year: "1995", sourceUrl: "" },
+    { ...base, type: "movie", title: "Dune", year: "2021", sourceUrl: "" },
   ];
-  assert.equal(formatItemsList(items), "a\nb");
+  assert.equal(formatItemsList(items), "Heat (1995)\nDune (2021)");
 });
 
 test("clipText leaves short text alone and trims whitespace", () => {

@@ -39,12 +39,10 @@ test("series and anime series are left out and counted, and so are dropped films
   assert.deepEqual(rows(out.watched.csv).map((r) => r[2]), ["A film"]);
 });
 
-test("an anime film is a film, and books, tabs and notes are not counted at all", () => {
+test("an anime film is a film, and books are not counted at all", () => {
   const out = buildLetterboxdExport([
     { ...base, id: "af", title: "Your Name", type: "anime", year: "2016", status: "done", ...withTmdb(372058, "tt5311514", "movie") },
     { ...base, id: "b", title: "A book", type: "book" },
-    { ...base, id: "t", title: "A tab", type: "tab" },
-    { ...base, id: "n", title: "A note", type: "note" },
   ]);
   assert.deepEqual(rows(out.watched.csv).map((r) => r[2]), ["Your Name"]);
   assert.equal(out.skippedSeries, 0);

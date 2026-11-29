@@ -6,7 +6,7 @@ import { sanitizeTmdb } from "./tmdb.js";
 import { sanitizeImportedUserData } from "./user-data.js";
 import { normalizeYear } from "./year.js";
 
-const MEDIA_TYPES = new Set<MediaType>(["movie", "series", "anime", "book", "tab", "link", "note"]);
+const MEDIA_TYPES = new Set<MediaType>(["movie", "series", "anime", "book"]);
 
 export const BACKUP_APP = "Kept";
 export const BACKUP_VERSION = 1;

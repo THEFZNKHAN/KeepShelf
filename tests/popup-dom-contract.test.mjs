@@ -47,10 +47,11 @@ test("each dialog keeps the backdrop that closes it", () => {
 
 test("selectors popup.ts queries inside the markup still match", () => {
   const shelfTabs = doc.getElementById("shelf-tabs");
-  for (const tab of ["media", "books", "tabs"]) {
+  for (const tab of ["media", "books"]) {
     assert.ok(shelfTabs.querySelector(`.shelf-tab[data-tab="${tab}"]`), `shelf tab ${tab}`);
     assert.ok(shelfTabs.querySelector(`[data-count="${tab}"]`), `count for ${tab}`);
   }
+  assert.equal(shelfTabs.querySelectorAll(".shelf-tab").length, 2, "only the Media and Books shelves");
   for (const filter of ["all", "movie", "series", "anime"]) {
     assert.ok(doc.querySelector(`#filters .filter[data-filter="${filter}"]`), `type filter ${filter}`);
   }

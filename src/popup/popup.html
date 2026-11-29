@@ -26,7 +26,6 @@
               <span class="seg-thumb" aria-hidden="true"></span>
               <button type="button" class="shelf-tab active" data-tab="media">Media<span class="shelf-tab-count" data-count="media"></span></button>
               <button type="button" class="shelf-tab" data-tab="books">Books<span class="shelf-tab-count" data-count="books"></span></button>
-              <button type="button" class="shelf-tab" data-tab="tabs">Tabs<span class="shelf-tab-count" data-count="tabs"></span></button>
             </nav>
             <button type="button" id="save-page" class="btn btn-primary btn-save" title="Save the page you're on">
               <span class="material-symbols-outlined btn-icon">add</span>
@@ -70,18 +69,6 @@
             <button type="button" class="filter" data-filter="movie">Movies</button>
             <button type="button" class="filter" data-filter="series">Series</button>
             <button type="button" class="filter" data-filter="anime">Anime</button>
-          </div>
-
-          <div id="tabs-input-row" class="tabs-input-row" hidden>
-            <input
-              type="text"
-              id="tab-input"
-              class="tab-input"
-              placeholder="Paste a link or write a note"
-              autocomplete="off"
-              aria-label="Link or note to save"
-            />
-            <button type="button" id="tab-input-save" class="btn btn-tinted">Add</button>
           </div>
 
           <div id="more-filters" class="more-filters popover" hidden>
@@ -267,7 +254,7 @@
               <span class="material-symbols-outlined s-card-chevron">chevron_right</span>
             </summary>
             <div class="s-card-body">
-              <div class="s-sub">Tabs on the shelf</div>
+              <div class="s-sub">Shelves</div>
               <div class="s-box">
                 <div class="pref-row is-compact">
                   <div class="pref-text">
@@ -276,16 +263,6 @@
                   </div>
                   <label class="switch" title="Show the Books tab">
                     <input type="checkbox" id="pref-show-books" aria-label="Show Books" />
-                    <span class="switch-track"></span>
-                  </label>
-                </div>
-                <div class="pref-row is-compact">
-                  <div class="pref-text">
-                    <strong>Tabs</strong>
-                    <span>Saved pages, links and notes. Hidden, never deleted.</span>
-                  </div>
-                  <label class="switch" title="Show the Tabs tab">
-                    <input type="checkbox" id="pref-show-tabs" aria-label="Show Tabs" />
                     <span class="switch-track"></span>
                   </label>
                 </div>
@@ -694,30 +671,6 @@
                   <div class="settings-toast-content">
                     <span id="books-settings-status-icon" class="material-symbols-outlined">check_circle</span>
                     <span id="books-settings-status-text"></span>
-                  </div>
-                </div>
-              </div>
-              <div class="keep-row">
-                <div class="s-sub">Tabs</div>
-                <div class="s-box s-box-form">
-                  <div class="keep-row-head">
-                    <span class="keep-row-title">Add new saves <small>tabs, links &amp; notes</small></span>
-                    <label class="switch" title="Add new saves to this Keep list automatically">
-                      <input type="checkbox" id="keep-tabs-enabled" aria-label="Auto-add tabs, links &amp; notes to Keep" />
-                      <span class="switch-track"></span>
-                    </label>
-                  </div>
-                  <div class="field-input-row">
-                    <input type="url" id="keep-tabs-url" placeholder="https://keep.google.com/#LIST/..." aria-label="Keep list link for tabs" />
-                    <button type="button" id="keep-test-tabs" class="btn btn-outline btn-sm">Test</button>
-                    <button type="button" id="keep-save-tabs" class="btn btn-primary btn-sm">Save</button>
-                  </div>
-                  <span id="keep-tabs-status" class="field-status">Not linked</span>
-                </div>
-                <div id="tabs-settings-status" class="settings-toast" hidden>
-                  <div class="settings-toast-content">
-                    <span id="tabs-settings-status-icon" class="material-symbols-outlined">check_circle</span>
-                    <span id="tabs-settings-status-text"></span>
                   </div>
                 </div>
               </div>

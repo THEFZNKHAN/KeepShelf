@@ -1,5 +1,5 @@
 import { requestPageData } from "../shared/page-data.js";
-import { dedupeKey, getAllItems, normalizeUrl } from "../shared/storage.js";
+import { dedupeKey, getAllItems } from "../shared/storage.js";
 
 type BadgeState = "saved" | "available" | "none";
 
@@ -11,20 +11,11 @@ const BADGES: Record<BadgeState, { text: string; color: string; title: string }>
 
 async function badgeStateFor(tab: chrome.tabs.Tab): Promise<BadgeState> {
   if (!tab.id || !tab.url || !/^https?:/.test(tab.url)) return "none";
-  const items = await getAllItems();
-
   // Only pages that already have the content script; never inject just to draw the badge.
   const data = await requestPageData(tab.id, false).catch(() => undefined);
-  if (data?.item) {
-    const key = dedupeKey(data.item);
-    return items.some((i) => dedupeKey(i) === key) ? "saved" : "available";
-  }
-
-  const url = normalizeUrl(tab.url);
-  const savedAsTab = items.some(
-    (i) => (i.type === "tab" || i.type === "link") && i.url && normalizeUrl(i.url) === url
-  );
-  return savedAsTab ? "saved" : "none";
+  if (!data?.item) return "none";
+  const key = dedupeKey(data.item);
+  return (await getAllItems()).some((i) => dedupeKey(i) === key) ? "saved" : "available";
 }
 
 async function applyBadge(tabId: number, state: BadgeState): Promise<void> {
