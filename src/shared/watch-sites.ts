@@ -1,4 +1,5 @@
 import { imdbIdFromUrl, isEnrichable, totalEpisodes } from "./tmdb.js";
+import { nextToWatch, seasonTotals, watchedProgress } from "./seasons.js";
 import type { SavedItem, TmdbKind } from "./types.js";
 
 /**
@@ -13,12 +14,26 @@ import type { SavedItem, TmdbKind } from "./types.js";
  * the two common ways: `one+piece` and `one%20piece`. `qm_plus` and `qm_pct` are the same for the main name only,
  * the part before a colon ("One Piece" for "One Piece: Wan pîsu"), because that is what sites search by.
  * `episode` is the next episode you haven't watched (episode 1 if you haven't started), for addresses of an episode.
+ * `season` and `season_episode` are the same next episode as a season and an episode within it, for addresses
+ * that name both (`season=2&episode=6`).
  */
-export type WatchToken = "tmdb_id" | "imdb_id" | "slug" | "year" | "type" | "q_plus" | "q_pct" | "qm_plus" | "qm_pct" | "episode";
+export type WatchToken =
+  | "tmdb_id"
+  | "imdb_id"
+  | "slug"
+  | "year"
+  | "type"
+  | "q_plus"
+  | "q_pct"
+  | "qm_plus"
+  | "qm_pct"
+  | "episode"
+  | "season"
+  | "season_episode";
 
 /** The parts that say which title an address is for. A template needs at least one. */
 const IDENTIFYING = /\{(imdb_id|tmdb_id|slug|q_plus|q_pct|qm_plus|qm_pct)\}/;
-const ALL_TOKENS = /\{(tmdb_id|imdb_id|slug|year|type|q_plus|q_pct|qm_plus|qm_pct|episode)\}/g;
+const ALL_TOKENS = /\{(tmdb_id|imdb_id|slug|year|type|q_plus|q_pct|qm_plus|qm_pct|episode|season|season_episode)\}/g;
 
 /** The kinds of title a site can be limited to. */
 export type WatchMediaType = "movie" | "series" | "anime";
@@ -53,6 +68,9 @@ export interface TitleFacts {
   year?: string;
   /** The next episode to watch: one more than you have watched, kept within the total when it is known. */
   episode?: number;
+  /** The next episode to watch as a season and an episode within it, such as season 2, episode 6. */
+  season?: number;
+  seasonEpisode?: number;
 }
 
 /** The episode a link should open: the one after the last you watched, or 1. */
@@ -62,9 +80,22 @@ function nextEpisode(item: SavedItem): number {
   return total !== undefined && total > 0 ? Math.min(next, total) : next;
 }
 
+/**
+ * The next episode as a season and an episode in it, from your season progress. With everything watched, the last
+ * episode. Without TMDB season info, season 1 and the next episode overall.
+ */
+function nextSeasonEpisode(item: SavedItem): { season: number; seasonEpisode: number } {
+  const totals = seasonTotals(item);
+  if (!totals) return { season: 1, seasonEpisode: nextEpisode(item) };
+  const next = nextToWatch(watchedProgress(item, totals), totals);
+  if (next) return { season: next.season, seasonEpisode: next.episode };
+  return { season: totals.length, seasonEpisode: Math.max(1, totals[totals.length - 1]) };
+}
+
 export function titleFacts(item: SavedItem): TitleFacts | undefined {
   if (!isEnrichable(item)) return undefined;
   return {
+    ...nextSeasonEpisode(item),
     tmdbId: item.tmdb?.id,
     imdbId: item.tmdb?.imdbId ?? imdbIdFromUrl(item.sourceUrl),
     kind: item.tmdb?.kind ?? (item.type === "movie" ? "movie" : "tv"),
@@ -165,9 +196,9 @@ export function learnPattern(exampleUrl: string, facts: TitleFacts): LearnResult
   if (url.protocol !== "https:" && url.protocol !== "http:") return fail("Only http and https addresses work.");
   if (!url.hostname.includes(".") || /^[\d.]+$/.test(url.hostname)) return fail("Use the address of a page on the site, not a local one.");
 
-  let rest = url.pathname + url.search;
-  // An episode number (…-episode-1180, ?episode=5) becomes "the next episode you haven't watched". Left alone when
-  // the address also names a season, because the next episode of a season isn't the same number.
+  // An episode number (…-episode-1180, ?episode=5) becomes "the next episode you haven't watched". When the address
+  // also names a season (?season=1&episode=1), both become the next episode's season and its number in that season.
+  let rest = seasonTokens(url.pathname + url.search);
   if (!/season/i.test(rest)) rest = rest.replace(/(?<![a-z])(episode|ep)([-_/=])(\d+)(?!\d)/gi, "$1$2{episode}");
   if (facts.imdbId) rest = replaceStandalone(rest, facts.imdbId, "{imdb_id}");
   if (facts.tmdbId) rest = replaceStandalone(rest, String(facts.tmdbId), "{tmdb_id}");
@@ -199,6 +230,14 @@ export function learnPattern(exampleUrl: string, facts: TitleFacts): LearnResult
     }
   }
   return { ok: true, learned: { template: `${url.origin}${rest}`, typeWord, kind: facts.kind } };
+}
+
+/** `season=1&episode=1` (or `/season/1/episode/1`) to `season={season}&episode={season_episode}`. */
+function seasonTokens(text: string): string {
+  return text.replace(
+    /(?<![a-z])(season)([-_/=])\d+(?!\d)(.*?)(?<![a-z])(episode|ep)([-_/=])\d+(?!\d)/i,
+    "$1$2{season}$3$4$5{season_episode}"
+  );
 }
 
 /** Says what is missing, in plain words, when nothing in the address matched the title. */
@@ -390,6 +429,12 @@ export function buildWatchUrl(site: WatchSite, facts: TitleFacts): string | unde
       case "episode":
         value = String(facts.episode ?? 1);
         break;
+      case "season":
+        value = String(facts.season ?? 1);
+        break;
+      case "season_episode":
+        value = String(facts.seasonEpisode ?? facts.episode ?? 1);
+        break;
     }
     if (!value) missing = true;
     return value ?? "";
@@ -421,6 +466,8 @@ const TOKEN_LABELS: Record<WatchToken, string> = {
   qm_plus: "title",
   qm_pct: "title",
   episode: "next episode",
+  season: "next season",
+  season_episode: "next episode",
 };
 
 /** The pattern in plain words, one line per kind when movies and series differ: `example.com/details?id=‹TMDB id›`. */
@@ -463,8 +510,14 @@ export function sanitizeWatchSites(raw: unknown): WatchSite[] {
   const sites: WatchSite[] = [];
   for (const entry of raw) {
     if (!entry || typeof entry !== "object") continue;
-    const { template, typeWords, types, enabled, templates } = entry as Record<string, unknown>;
-    if (typeof template !== "string") continue;
+    const { template: rawTemplate, typeWords, types, enabled, templates: rawTemplates } = entry as Record<string, unknown>;
+    if (typeof rawTemplate !== "string") continue;
+    // Sites saved before seasons were understood kept "season=1&episode=1" as typed; they follow progress now.
+    const template = seasonTokens(rawTemplate);
+    const templates =
+      rawTemplates && typeof rawTemplates === "object"
+        ? Object.fromEntries(Object.entries(rawTemplates).map(([k, v]) => [k, typeof v === "string" ? seasonTokens(v) : v]))
+        : rawTemplates;
     const host = hostOf(template);
     if (!host || seen.has(host) || !IDENTIFYING.test(template)) continue;
     const words: WatchSite["typeWords"] = {};

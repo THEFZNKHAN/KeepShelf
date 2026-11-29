@@ -115,7 +115,7 @@ test("an IMDb id site works from the id alone, and a title-in-path site from the
 
 test("titleFacts reads ids from TMDB info or an IMDb source address, and skips books and notes", () => {
   const fromTmdb = titleFacts({ type: "series", title: "The Mentalist", year: "2008", sourceUrl: "", tmdb: { id: 5920, kind: "tv", imdbId: "tt1196946", genres: [], fetchedAt: 1 } });
-  assert.deepEqual(fromTmdb, { tmdbId: 5920, imdbId: "tt1196946", kind: "tv", title: "The Mentalist", year: "2008", episode: 1 });
+  assert.deepEqual(fromTmdb, { tmdbId: 5920, imdbId: "tt1196946", kind: "tv", title: "The Mentalist", year: "2008", episode: 1, season: 1, seasonEpisode: 1 });
   const fromImdb = titleFacts({ type: "movie", title: "Inception", year: "2010", sourceUrl: "https://www.imdb.com/title/tt1375666/" });
   assert.equal(fromImdb.imdbId, "tt1375666");
   assert.equal(fromImdb.tmdbId, undefined);
@@ -400,13 +400,13 @@ test("a movie page and a series page with different shapes give each kind its ow
   const movie = learn(MOVIE_URL, heartOfTheBeast);
   const show = learn(SERIES_URL, fargo);
   assert.equal(movie.template, "https://player.example/player?id={tmdb_id}&type={type}");
-  assert.equal(show.template, "https://player.example/player?id={tmdb_id}&type={type}&title={q_plus}&season=1&episode=1");
+  assert.equal(show.template, "https://player.example/player?id={tmdb_id}&type={type}&title={q_plus}&season={season}&episode={season_episode}");
 
   const r = siteFromLearned(movie, show);
   assert.equal(r.ok, true, r.error);
   assert.deepEqual(r.site.templates, {
     movie: "https://player.example/player?id={tmdb_id}&type=movie",
-    tv: "https://player.example/player?id={tmdb_id}&type=tv&title={q_plus}&season=1&episode=1",
+    tv: "https://player.example/player?id={tmdb_id}&type=tv&title={q_plus}&season={season}&episode={season_episode}",
   });
   assert.deepEqual(supportedKinds(r.site), ["movie", "tv"]);
   assert.equal(missingKind(r.site), undefined);
@@ -416,7 +416,7 @@ test("a movie page and a series page with different shapes give each kind its ow
     "https://player.example/player?id=1396&type=tv&title=Breaking+Bad&season=1&episode=1"
   );
   assert.equal(buildWatchUrl(r.site, { kind: "tv", title: "No Id" }), undefined);
-  assert.match(describePattern(r.site), /^Movies: .*type=movie {2}· {2}Series: .*type=tv&title=‹title›&season=1&episode=1$/);
+  assert.match(describePattern(r.site), /^Movies: .*type=movie {2}· {2}Series: .*type=tv&title=‹title›&season=‹next season›&episode=‹next episode›$/);
 });
 
 test("the order of the two examples doesn't matter", () => {
@@ -498,7 +498,7 @@ test("patternLines gives one line per kind when they differ, and one otherwise",
   const split = siteFromLearned(learn(MOVIE_URL, heartOfTheBeast), learn(SERIES_URL, fargo)).site;
   assert.deepEqual(patternLines(split), [
     "Movies: player.example/player?id=‹TMDB id›&type=movie",
-    "Series: player.example/player?id=‹TMDB id›&type=tv&title=‹title›&season=1&episode=1",
+    "Series: player.example/player?id=‹TMDB id›&type=tv&title=‹title›&season=‹next season›&episode=‹next episode›",
   ]);
   const shared = siteFromLearned(learn("https://site.example/details?id=1368337&type=movie", odyssey)).site;
   assert.deepEqual(patternLines(shared), ["site.example/details?id=‹TMDB id›&type=‹movie or series›"]);
@@ -527,9 +527,9 @@ test("other ways of writing an episode number are recognised too", () => {
   assert.equal(learn("https://x.example/title/603?step=2&deep-1=1", { tmdbId: 603, kind: "movie", title: "The Matrix" }).template, "https://x.example/title/{tmdb_id}?step=2&deep-1=1");
 });
 
-test("an address that also names a season keeps its numbers as typed", () => {
+test("an address that also names a season learns the next season and episode", () => {
   const show = learn("https://s.example/player?id=60622&type=tv&title=Fargo&season=1&episode=1", fargo);
-  assert.equal(show.template, "https://s.example/player?id={tmdb_id}&type={type}&title={q_plus}&season=1&episode=1");
+  assert.equal(show.template, "https://s.example/player?id={tmdb_id}&type={type}&title={q_plus}&season={season}&episode={season_episode}");
 });
 
 test("the next episode comes from your progress, and never passes the total", () => {
@@ -556,4 +556,35 @@ test("a title followed by an episode is not mistaken for part of a longer title"
   // "beast" must not match inside "heart-of-the-beast-episode-2" unless it is the whole title.
   const r = learnPattern("https://x.example/heart-of-the-beast-episode-2", { kind: "tv", title: "Beast" });
   assert.equal(r.ok, false);
+});
+
+test("a season and episode address follows your season progress", () => {
+  const { site } = siteFromLearned(learn("https://s.example/player?id=60948&type=tv&title=12+Monkeys&season=1&episode=1", { tmdbId: 60948, kind: "tv", title: "12 Monkeys" }));
+  assert.equal(site.template, "https://s.example/player?id={tmdb_id}&type={type}&title={q_plus}&season={season}&episode={season_episode}");
+  const tmdb = { id: 1396, kind: "tv", genres: [], seasonEpisodes: [7, 13, 13], fetchedAt: 1 };
+  const show = (extra) => ({ type: "series", title: "Breaking Bad", sourceUrl: "", tmdb, ...extra });
+  const url = (extra) => watchLinks(show(extra), [site])[0].url;
+  assert.match(url({}), /season=1&episode=1$/);
+  assert.match(url({ seasonProgress: [7, 5] }), /season=2&episode=6$/);
+  assert.match(url({ seasonProgress: [7] }), /season=2&episode=1$/);
+  // Overall progress with no per-season counts is spread over the seasons.
+  assert.match(url({ progressCurrent: 9 }), /season=2&episode=3$/);
+  // Everything watched: the last episode.
+  assert.match(url({ seasonProgress: [7, 13, 13] }), /season=3&episode=13$/);
+  // No season info: season 1 and the next episode.
+  assert.match(watchLinks({ type: "series", title: "Dark", sourceUrl: "", tmdb: { id: 70523, kind: "tv", genres: [], fetchedAt: 1 }, progressCurrent: 3 }, [site])[0].url, /season=1&episode=4$/);
+  assert.equal(
+    patternLines(site)[0],
+    "s.example/player?id=‹TMDB id›&type=‹movie or series›&title=‹title›&season=‹next season›&episode=‹next episode›"
+  );
+});
+
+test("sites saved with a fixed season and episode follow progress once loaded", () => {
+  const [kept] = sanitizeWatchSites([{
+    template: "https://s.example/player?id={tmdb_id}&type={type}",
+    typeWords: {},
+    templates: { movie: "https://s.example/player?id={tmdb_id}&type=movie", tv: "https://s.example/player?id={tmdb_id}&type=tv&title={q_plus}&season=1&episode=1" },
+  }]);
+  assert.equal(kept.templates.tv, "https://s.example/player?id={tmdb_id}&type=tv&title={q_plus}&season={season}&episode={season_episode}");
+  assert.equal(sanitizeWatchSites([{ template: "https://a.example/{imdb_id}/season/2/episode/5", typeWords: {} }])[0].template, "https://a.example/{imdb_id}/season/{season}/episode/{season_episode}");
 });
