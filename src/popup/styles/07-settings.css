@@ -1,8 +1,8 @@
 /* ── Settings: grouped lists, each row opens its own page ── */
 
 .s-group {
-  padding: 16px 16px 6px;
-  font-size: 12.5px;
+  padding: 16px 12px 8px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--label-2);
 }
@@ -59,35 +59,26 @@
   background: var(--separator);
 }
 
-/* The coloured icon tile, as in iOS Settings. */
+/* A neutral icon tile: the icon names the card, colour is left to the posters. */
 .s-card-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 28px;
   height: 28px;
-  border-radius: 7px;
-  background: var(--tile-gray);
-  color: #fff;
+  border-radius: 8px;
+  background: var(--fill);
+  color: var(--label);
   font-size: 18px;
   font-variation-settings: "FILL" 1, "wght" 500, "GRAD" 0, "opsz" 20;
 }
 
-.tile-gray { background: var(--tile-gray); }
-.tile-red { background: var(--tile-red); }
-.tile-orange { background: var(--tile-orange); }
-.tile-yellow { background: var(--tile-yellow); }
-.tile-green { background: var(--tile-green); }
-.tile-teal { background: var(--tile-teal); }
-.tile-blue { background: var(--tile-blue); }
-.tile-indigo { background: var(--tile-indigo); }
 
 .s-card-title {
   flex: 1;
   min-width: 0;
   font-size: 14px;
   font-weight: 500;
-  letter-spacing: -0.01em;
 }
 
 .s-card-summary {
@@ -106,8 +97,8 @@
 .s-card-summary.is-ok::before {
   content: "";
   flex-shrink: 0;
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--success-dot);
 }
@@ -166,14 +157,13 @@
 .s-card[open] .s-card-title {
   font-size: 17px;
   font-weight: 600;
-  letter-spacing: -0.02em;
 }
 
 .s-card[open] .s-card-icon {
-  width: 26px;
-  height: 26px;
-  border-radius: 7px;
-  font-size: 17px;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  font-size: 18px;
 }
 
 .s-card-body {
@@ -206,22 +196,22 @@
 
 .s-hint .mono,
 .s-more-body .mono {
-  padding: 1px 5px;
+  padding: 1px 4px;
   border-radius: 5px;
   background: var(--fill);
   color: var(--label);
 }
 
 .s-sub {
-  margin-top: 10px;
-  padding: 0 16px;
-  font-size: 12.5px;
+  margin-top: 8px;
+  padding: 0 12px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--label-2);
 }
 
 .s-fine {
-  padding: 0 16px;
+  padding: 0 12px;
   font-size: 12px;
   line-height: 17px;
   color: var(--label-2);
@@ -233,7 +223,7 @@
 
 .tmdb-notice {
   margin-top: 4px;
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 /* A grouped box: rows divided by hairlines. */
@@ -286,7 +276,6 @@
   font-size: 14px;
   line-height: 19px;
   font-weight: 400;
-  letter-spacing: -0.01em;
   color: var(--label);
 }
 
@@ -327,7 +316,6 @@
   color: var(--tint);
   font-size: 14px;
   font-weight: 400;
-  letter-spacing: -0.01em;
   text-align: left;
 }
 
@@ -382,7 +370,7 @@
 
 .s-inline.s-row-action {
   height: 40px;
-  font-size: 13.5px;
+  font-size: 13px;
 }
 
 /* Fields */
@@ -415,7 +403,7 @@
 
 #trakt-redirect {
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 #trakt-last.is-error {
@@ -424,11 +412,11 @@
 
 /* Inline result banners: one style for every section's message. */
 .settings-toast {
-  padding: 9px 12px;
+  padding: 8px 12px;
   border-radius: var(--r-md);
   background: var(--success-soft);
   color: var(--success);
-  font-size: 12.5px;
+  font-size: 12px;
   line-height: 17px;
   font-weight: 500;
   animation: fade-in var(--mid) var(--ease);
@@ -488,7 +476,7 @@
   gap: 8px;
   margin-top: 8px;
   padding: 0 4px;
-  font-size: 12.5px;
+  font-size: 12px;
   line-height: 18px;
   color: var(--label-2);
 }
@@ -505,7 +493,7 @@
 
 .s-result > summary {
   padding: 10px 0 4px;
-  font-size: 13.5px;
+  font-size: 13px;
 }
 
 .s-card-body > .s-result {
@@ -517,7 +505,7 @@
 .trakt-problems {
   margin: 6px 0 0;
   padding: 0 0 0 18px;
-  font-size: 12.5px;
+  font-size: 12px;
   line-height: 1.55;
 }
 
@@ -561,7 +549,7 @@
   border-radius: 50%;
   background: var(--tint-fill);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
   color: var(--on-tint);
 }
@@ -605,14 +593,14 @@
 }
 
 .watch-row-pattern {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--label-2);
   /* Long patterns wrap, so a site with a different address per kind shows both in full. */
   overflow-wrap: anywhere;
 }
 
 .watch-row-note {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--label-2);
 }
 
@@ -653,7 +641,7 @@
 .watch-row-types label {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   color: var(--label);
   cursor: pointer;
 }
@@ -684,7 +672,6 @@
 
 .keep-row-title {
   font-size: 14px;
-  letter-spacing: -0.01em;
 }
 
 .keep-row-title small {
@@ -697,7 +684,7 @@
 
 .paste-text {
   width: 100%;
-  font-size: 12.5px;
+  font-size: 12px;
 }
 
 .paste-kind {
@@ -742,12 +729,12 @@
   align-items: flex-start;
   gap: 10px;
   padding: 6px 0;
-  font-size: 13.5px;
+  font-size: 13px;
   cursor: pointer;
 }
 
 .dup-option input {
-  margin-top: 3px;
+  margin-top: 4px;
 }
 
 .dup-option span {

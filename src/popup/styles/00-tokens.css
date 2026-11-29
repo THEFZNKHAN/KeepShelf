@@ -7,7 +7,7 @@
  *
  * --tint is the accent for text and icons, --tint-fill the solid colour behind --on-tint text (buttons, checks).
  * The only colours in the chrome are meaning, not decoration: green for switches and success, scarlet for
- * delete and errors, and the small type badges.
+ * delete and errors.
  *
  * Theme: follows the system unless Settings → Appearance sets data-theme="light" or "dark" on <html>.
  * The dark values appear twice (system dark, and forced dark); change both together.
@@ -70,25 +70,7 @@
   --switch-on: #30a46c;
   --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.3 2.3 4.7-5' fill='none' stroke='%23ffffff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 
-  /* Type colours: small low-opacity badge fills */
-  --type-movie: #9a5b12;
-  --type-movie-bg: rgba(214, 140, 40, 0.13);
-  --type-series: #2f5f93;
-  --type-series-bg: rgba(70, 130, 200, 0.12);
-  --type-anime: #6b4bb3;
-  --type-anime-bg: rgba(120, 90, 210, 0.12);
-  --type-book: #1f7a55;
-  --type-book-bg: rgba(40, 160, 110, 0.12);
 
-  /* Settings icon tiles */
-  --tile-gray: #6e6e78;
-  --tile-red: #c94c4c;
-  --tile-orange: #c2672a;
-  --tile-yellow: #a8862e;
-  --tile-green: #23855c;
-  --tile-teal: #22808a;
-  --tile-blue: #3d68a8;
-  --tile-indigo: #5b4fb0;
 
   /* Depth */
   --hairline: 0.5px solid var(--separator);
@@ -117,7 +99,7 @@
   --slow: 300ms;
 
   /* Ambient poster layer */
-  --ambient-opacity: 0.36;
+  --ambient-opacity: 0.2;
 
   /* Episode ratings grid: popup.ts builds the columns from this. */
   --er-cell-w: 34px;
@@ -165,26 +147,10 @@
     --switch-on: #30d158;
     --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.3 2.3 4.7-5' fill='none' stroke='%230b0b0c' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 
-    --type-movie: #f0b45e;
-    --type-movie-bg: rgba(240, 180, 94, 0.13);
-    --type-series: #86b6ea;
-    --type-series-bg: rgba(134, 182, 234, 0.13);
-    --type-anime: #b9a2f5;
-    --type-anime-bg: rgba(185, 162, 245, 0.14);
-    --type-book: #6fd3a3;
-    --type-book-bg: rgba(111, 211, 163, 0.12);
 
-    --tile-gray: #5f5f69;
-    --tile-red: #c94c4c;
-    --tile-orange: #b8642a;
-    --tile-yellow: #9c7f2e;
-    --tile-green: #23855c;
-    --tile-teal: #1f7a84;
-    --tile-blue: #3a64a3;
-    --tile-indigo: #5a4fae;
 
     --float-shadow: 0 14px 36px rgba(0, 0, 0, 0.6), 0 1px 3px rgba(0, 0, 0, 0.4);
-    --ambient-opacity: 0.22;
+    --ambient-opacity: 0.12;
   }
 }
 
@@ -225,24 +191,8 @@
   --switch-on: #30d158;
   --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.3 2.3 4.7-5' fill='none' stroke='%230b0b0c' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 
-  --type-movie: #f0b45e;
-  --type-movie-bg: rgba(240, 180, 94, 0.13);
-  --type-series: #86b6ea;
-  --type-series-bg: rgba(134, 182, 234, 0.13);
-  --type-anime: #b9a2f5;
-  --type-anime-bg: rgba(185, 162, 245, 0.14);
-  --type-book: #6fd3a3;
-  --type-book-bg: rgba(111, 211, 163, 0.12);
 
-  --tile-gray: #5f5f69;
-  --tile-red: #c94c4c;
-  --tile-orange: #b8642a;
-  --tile-yellow: #9c7f2e;
-  --tile-green: #23855c;
-  --tile-teal: #1f7a84;
-  --tile-blue: #3a64a3;
-  --tile-indigo: #5a4fae;
 
   --float-shadow: 0 14px 36px rgba(0, 0, 0, 0.6), 0 1px 3px rgba(0, 0, 0, 0.4);
-  --ambient-opacity: 0.22;
+  --ambient-opacity: 0.12;
 }

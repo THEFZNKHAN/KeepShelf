@@ -110,7 +110,7 @@ kbd {
 kbd {
   display: inline-block;
   min-width: 18px;
-  padding: 0 5px;
+  padding: 0 4px;
   border-radius: 5px;
   background: var(--grouped);
   box-shadow: 0 0 0 0.5px var(--separator-strong), 0 1px 0 var(--separator-strong);
@@ -127,7 +127,7 @@ kbd {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   opacity: var(--ambient-opacity);
-  filter: blur(56px) saturate(1.7);
+  filter: blur(56px);
   pointer-events: none;
   overflow: hidden;
 }
