@@ -5,7 +5,7 @@ import type { TraktRating } from "./trakt-rating.js";
 import type { TmdbSearchResult } from "./tmdb-search.js";
 import type { KeepSettings, KeepSyncResult, KeepTarget } from "./keep-settings.js";
 
-export type MediaType = "movie" | "series" | "anime" | "book" | "tab" | "link" | "note";
+export type MediaType = "movie" | "series" | "anime" | "book";
 
 export interface SavedItem {
   id: string;
@@ -21,8 +21,6 @@ export interface SavedItem {
   googleQuery: string;
   savedAt: number;
   sourceUrl: string;
-  url?: string;
-  body?: string;
   imageUrl?: string;
   /** Watched / read. Always mirrors `status === "done"`. */
   done?: boolean;
@@ -135,7 +133,7 @@ export type ImportItem = Omit<SavedItem, "id" | "savedAt"> & { savedAt?: number 
 
 /** Fields the user may change from the edit dialog. */
 export type EditableFields = Partial<
-  Pick<SavedItem, "title" | "year" | "durationOrSeasons" | "imdbRating" | "author" | "publishedYear" | "url" | "body">
+  Pick<SavedItem, "title" | "year" | "durationOrSeasons" | "imdbRating" | "author" | "publishedYear">
 >;
 
 export interface ParsedMedia {
@@ -153,7 +151,6 @@ export interface ParsedMedia {
 
 export type MessageAction =
   | { action: "save"; item: Omit<SavedItem, "id" | "savedAt"> }
-  | { action: "saveTab" }
   | { action: "getAll" }
   | { action: "delete"; ids: string[] }
   | { action: "update"; id: string; changes: EditableFields & UserFields & { done?: boolean } }

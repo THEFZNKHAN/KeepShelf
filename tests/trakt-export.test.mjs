@@ -43,8 +43,8 @@ test("titles without an IMDb id are left out and counted, and so are dropped one
   assert.deepEqual(rows(out.csv).map((r) => r[0]), ["tt5"]);
 });
 
-test("books, tabs, links and notes are not part of it", () => {
-  const out = buildTraktExport([item("A book", "book", "tt9"), item("A tab", "tab", undefined), item("A note", "note", undefined)]);
+test("books are not part of it", () => {
+  const out = buildTraktExport([item("A book", "book", "tt9")]);
   assert.equal(rows(out.csv).length, 0);
   assert.equal(out.skippedNoId, 0);
 });

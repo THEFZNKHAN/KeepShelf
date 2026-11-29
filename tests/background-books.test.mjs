@@ -91,7 +91,6 @@ test("requests are at least a second apart", () => {
 test("movies and other items never go to Open Library", async () => {
   const before = olRequests();
   await send({ action: "save", item: { type: "movie", title: "Heat", year: "1995", subtitle: "", googleQuery: "Heat", sourceUrl: "" } });
-  await send({ action: "save", item: { type: "link", title: "x.com", url: "https://x.com", subtitle: "", googleQuery: "", sourceUrl: "https://x.com" } });
   assert.equal(olRequests(), before);
 });
 

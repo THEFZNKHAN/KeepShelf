@@ -7,10 +7,6 @@ const STATUS_RANK = { plan: 0, dropped: 1, in_progress: 2, done: 3 } as const;
 
 type Comparable = Pick<SavedItem, "type" | "title" | "year" | "publishedYear" | "author">;
 
-export function isFuzzyComparable(item: Pick<SavedItem, "type">): boolean {
-  return item.type !== "tab" && item.type !== "link" && item.type !== "note";
-}
-
 /** Lowercase, no accents, no bracketed qualifiers like "(US)", no leading article, no punctuation. */
 export function normalizeTitle(title: string): string {
   return title
@@ -69,7 +65,7 @@ function authorsCompatible(a: Comparable, b: Comparable): boolean {
 
 /** True when two items are probably the same title saved twice under slightly different names. */
 export function areLikelyDuplicates(a: Comparable, b: Comparable): boolean {
-  if (a.type !== b.type || !isFuzzyComparable(a)) return false;
+  if (a.type !== b.type) return false;
   const yearA = yearOf(a);
   const yearB = yearOf(b);
   if (yearA !== undefined && yearB !== undefined && Math.abs(yearA - yearB) > 1) return false;
@@ -86,7 +82,7 @@ export function areLikelyDuplicates(a: Comparable, b: Comparable): boolean {
 
 /** Groups of two or more items that look like the same title. Each group keeps shelf order. */
 export function findDuplicateGroups(items: SavedItem[]): SavedItem[][] {
-  const candidates = items.filter(isFuzzyComparable);
+  const candidates = items;
   const parent = candidates.map((_, i) => i);
   const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i])));
 

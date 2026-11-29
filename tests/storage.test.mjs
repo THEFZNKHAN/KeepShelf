@@ -1,31 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { dedupeKey, normalizeUrl } from "../dist-test/storage.js";
-
-test("normalizeUrl drops hash and trailing slash, lowercases host", () => {
-  assert.equal(normalizeUrl("https://Example.com/path/#section"), "https://example.com/path");
-  assert.equal(normalizeUrl("https://example.com/?q=1"), "https://example.com/?q=1");
-  assert.equal(normalizeUrl("not a url "), "not a url");
-});
+import { dedupeKey } from "../dist-test/storage.js";
 
 test("media dedupe ignores title case but respects year and type", () => {
   const a = dedupeKey({ type: "movie", title: "Dune", year: "2021" });
   assert.equal(a, dedupeKey({ type: "movie", title: " dune ", year: "2021" }));
   assert.notEqual(a, dedupeKey({ type: "movie", title: "Dune", year: "1984" }));
   assert.notEqual(a, dedupeKey({ type: "book", title: "Dune", year: "2021" }));
-});
-
-test("tabs and links dedupe by normalised URL, separately from each other", () => {
-  const tab = dedupeKey({ type: "tab", title: "A", url: "https://example.com/x/" });
-  assert.equal(tab, dedupeKey({ type: "tab", title: "B", url: "https://example.com/x#top" }));
-  assert.notEqual(tab, dedupeKey({ type: "link", title: "A", url: "https://example.com/x/" }));
-});
-
-test("notes dedupe by body text", () => {
-  assert.equal(
-    dedupeKey({ type: "note", title: "t1", body: "Buy Milk" }),
-    dedupeKey({ type: "note", title: "t2", body: " buy milk " })
-  );
 });
 
 test("mergeItems folds user data into the keeper and removes the rest", async () => {
@@ -116,5 +97,51 @@ test("undoing a merge brings back the removed items and the keeper's original da
   assert.equal(store[STORAGE_KEY].length, 1);
   await restoreItems(snap);
   assert.deepEqual(store[STORAGE_KEY], original);
+  delete globalThis.chrome;
+});
+
+test("deleteRemovedItems drops saved tabs, links and notes and keeps everything else as it was", async () => {
+  const { deleteRemovedItems, STORAGE_KEY } = await import("../dist-test/storage.js");
+  const base = { subtitle: "", googleQuery: "", sourceUrl: "" };
+  const movie = { ...base, id: "m", type: "movie", title: "Dune", savedAt: 4, myRating: 9 };
+  const book = { ...base, id: "b", type: "book", title: "Dune", savedAt: 1 };
+  const store = {
+    [STORAGE_KEY]: [
+      movie,
+      { ...base, id: "t", type: "tab", title: "A page", url: "https://example.com", savedAt: 3 },
+      { ...base, id: "l", type: "link", title: "example.com", url: "https://example.com/x", savedAt: 2 },
+      { ...base, id: "n", type: "note", title: "Buy milk", body: "Buy milk", savedAt: 2 },
+      book,
+    ],
+  };
+  fakeChrome(store);
+  assert.equal(await deleteRemovedItems(), 3);
+  assert.deepEqual(store[STORAGE_KEY], [movie, book]);
+  // Nothing left to remove: the shelf isn't written again.
+  let writes = 0;
+  const set = globalThis.chrome.storage.local.set;
+  globalThis.chrome.storage.local.set = async (v) => { writes++; return set(v); };
+  assert.equal(await deleteRemovedItems(), 0);
+  assert.equal(writes, 0);
+  delete globalThis.chrome;
+});
+
+test("deleteRemovedItems leaves an empty or missing shelf alone", async () => {
+  const { deleteRemovedItems } = await import("../dist-test/storage.js");
+  fakeChrome({});
+  assert.equal(await deleteRemovedItems(), 0);
+  delete globalThis.chrome;
+});
+
+test("restoreItems never brings back a saved tab, link or note", async () => {
+  const { restoreItems, STORAGE_KEY } = await import("../dist-test/storage.js");
+  const base = { subtitle: "", googleQuery: "", sourceUrl: "" };
+  const store = { [STORAGE_KEY]: [] };
+  fakeChrome(store);
+  const result = await restoreItems([
+    { ...base, id: "m", type: "movie", title: "Dune", savedAt: 2 },
+    { ...base, id: "n", type: "note", title: "Buy milk", savedAt: 1 },
+  ]);
+  assert.deepEqual(result.map((i) => i.id), ["m"]);
   delete globalThis.chrome;
 });

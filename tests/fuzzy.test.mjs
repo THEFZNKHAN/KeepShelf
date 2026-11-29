@@ -27,13 +27,11 @@ test("books need compatible authors", () => {
   assert.ok(!areLikelyDuplicates(a, item({ title: "Project Hail Mary", type: "book", author: "Someone Else" })));
 });
 
-test("findDuplicateGroups groups transitively and ignores links", () => {
+test("findDuplicateGroups groups transitively", () => {
   const items = [
     item({ title: "The Office (US)", type: "series", savedAt: 1 }),
     item({ title: "Office", type: "series", savedAt: 2 }),
     item({ title: "Unrelated", type: "series" }),
-    item({ title: "A", type: "link", url: "https://a.com" }),
-    item({ title: "A", type: "link", url: "https://a.com/x" }),
   ];
   const groups = findDuplicateGroups(items);
   assert.equal(groups.length, 1);

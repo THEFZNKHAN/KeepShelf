@@ -1,6 +1,6 @@
 import type { MediaType, SavedItem } from "./types.js";
 
-export type KeepTarget = "media" | "books" | "tabs";
+export type KeepTarget = "media" | "books";
 
 export type KeepSyncStatus =
   | "disabled"
@@ -22,13 +22,10 @@ export interface KeepSettings {
   enabled?: boolean;
   mediaEnabled: boolean;
   booksEnabled: boolean;
-  tabsEnabled: boolean;
   mediaNoteId?: string;
   mediaNoteUrl?: string;
   booksNoteId?: string;
   booksNoteUrl?: string;
-  tabsNoteId?: string;
-  tabsNoteUrl?: string;
 }
 
 export interface KeepNoteTarget {
@@ -42,7 +39,6 @@ const STORAGE_KEY = "trackbuddy_keep_settings";
 const DEFAULT_SETTINGS: Partial<KeepSettings> = {
   mediaEnabled: false,
   booksEnabled: false,
-  tabsEnabled: false,
 };
 
 export function parseKeepNoteId(url: string): string | undefined {
@@ -61,12 +57,10 @@ export function normalizeKeepSettings(
   const legacyEnabled = Boolean(input.enabled);
   const mediaNoteUrl = input.mediaNoteUrl?.trim() || undefined;
   const booksNoteUrl = input.booksNoteUrl?.trim() || undefined;
-  const tabsNoteUrl = input.tabsNoteUrl?.trim() || undefined;
 
   return {
     mediaEnabled: input.mediaEnabled !== undefined ? Boolean(input.mediaEnabled) : legacyEnabled,
     booksEnabled: input.booksEnabled !== undefined ? Boolean(input.booksEnabled) : legacyEnabled,
-    tabsEnabled: Boolean(input.tabsEnabled),
     mediaNoteUrl,
     mediaNoteId: mediaNoteUrl
       ? parseKeepNoteId(mediaNoteUrl) ?? input.mediaNoteId
@@ -75,10 +69,6 @@ export function normalizeKeepSettings(
     booksNoteId: booksNoteUrl
       ? parseKeepNoteId(booksNoteUrl) ?? input.booksNoteId
       : undefined,
-    tabsNoteUrl,
-    tabsNoteId: tabsNoteUrl
-      ? parseKeepNoteId(tabsNoteUrl) ?? input.tabsNoteId
-      : undefined,
   };
 }
 
@@ -86,21 +76,15 @@ export function isLikelyValidKeepNoteId(noteId: string | undefined): boolean {
   return Boolean(noteId && noteId.length >= 40);
 }
 
-/** Whether the Keep list behind a tab (Media, Books or Tabs) is switched on, so its sync button is worth showing. */
-export function isKeepOn(list: KeepTarget, settings: Pick<KeepSettings, "mediaEnabled" | "booksEnabled" | "tabsEnabled">): boolean {
-  return list === "books" ? settings.booksEnabled : list === "tabs" ? settings.tabsEnabled : settings.mediaEnabled;
+/** Whether the Keep list behind a shelf (Media or Books) is switched on, so its sync button is worth showing. */
+export function isKeepOn(list: KeepTarget, settings: Pick<KeepSettings, "mediaEnabled" | "booksEnabled">): boolean {
+  return list === "books" ? settings.booksEnabled : settings.mediaEnabled;
 }
 
 export function getKeepTargetForType(
   type: MediaType,
   settings: KeepSettings
 ): KeepNoteTarget | null {
-  if (type === "tab" || type === "link" || type === "note") {
-    if (!settings.tabsEnabled) return null;
-    if (!settings.tabsNoteId || !settings.tabsNoteUrl) return null;
-    return { target: "tabs", noteId: settings.tabsNoteId, noteUrl: settings.tabsNoteUrl };
-  }
-
   if (type === "book") {
     if (!settings.booksEnabled) return null;
     if (!settings.booksNoteId || !settings.booksNoteUrl) return null;
@@ -121,7 +105,6 @@ export function getKeepTargetForItem(
 
 export function missingKeepConfigMessage(target: KeepTarget): string {
   if (target === "books") return "Link your Books Keep note in Settings.";
-  if (target === "tabs") return "Link your Tabs Keep note in Settings.";
   return "Link your Media Keep note in Settings.";
 }
 

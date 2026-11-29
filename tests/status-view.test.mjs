@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  DEFAULT_VIEWS, START_MODES, STATUS_FILTERS, defaultStatusFilter, effectiveStatusFilter, matchesStatusFilter, statusFilterWhileSearching,
+  DEFAULT_VIEWS, START_MODES, STATUS_FILTERS, defaultStatusFilter, matchesStatusFilter, statusFilterWhileSearching,
 } from "../dist-test/status-view.js";
 
 const STATUSES = ["plan", "in_progress", "done", "dropped"];
@@ -36,15 +36,6 @@ test("the default view hides watched items unless told to show everything", () =
   assert.deepEqual(START_MODES, ["fresh", "remember"]);
 });
 
-test("a shelf that doesn't offer a filter falls back sensibly", () => {
-  const tabs = ["all", "todo", "done"];
-  assert.equal(effectiveStatusFilter("pending", tabs), "todo");
-  assert.equal(effectiveStatusFilter("progress", tabs), "all");
-  assert.equal(effectiveStatusFilter("dropped", tabs), "all");
-  assert.equal(effectiveStatusFilter("done", tabs), "done");
-  assert.equal(effectiveStatusFilter("pending", STATUS_FILTERS), "pending");
-  assert.equal(effectiveStatusFilter("all", tabs), "all");
-});
 
 test("while searching, the status filter steps aside so a title is found whatever its status", () => {
   for (const choice of ["all", "pending", "todo", "progress", "done", "dropped"]) {

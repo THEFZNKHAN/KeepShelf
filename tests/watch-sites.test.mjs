@@ -121,7 +121,6 @@ test("titleFacts reads ids from TMDB info or an IMDb source address, and skips b
   assert.equal(fromImdb.tmdbId, undefined);
   assert.equal(fromImdb.kind, "movie");
   assert.equal(titleFacts({ type: "book", title: "Dune", sourceUrl: "" }), undefined);
-  assert.equal(titleFacts({ type: "note", title: "x", sourceUrl: "" }), undefined);
 });
 
 test("watchLinks lists a link per site that can build one", () => {

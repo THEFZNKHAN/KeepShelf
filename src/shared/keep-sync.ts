@@ -171,7 +171,7 @@ export async function appendToKeepList(options: {
 
 async function publishKeepResult(result: KeepSyncResult): Promise<void> {
   if (result.status === "synced") {
-    const label = result.target === "books" ? "Books" : result.target === "tabs" ? "Tabs" : "Media";
+    const label = result.target === "books" ? "Books" : "Media";
     await storeLastResult(`Added to Keep (${label})`, false);
     return;
   }
@@ -210,16 +210,13 @@ export async function syncItemToKeep(
 ): Promise<KeepSyncResult> {
   const settings = await getKeepSettings();
 
-  const isTabType = item.type === "tab" || item.type === "link" || item.type === "note";
   const isBook = item.type === "book";
-  if (isTabType && !settings.tabsEnabled) return { status: "disabled" };
   if (isBook && !settings.booksEnabled) return { status: "disabled" };
-  if (!isTabType && !isBook && !settings.mediaEnabled) return { status: "disabled" };
+  if (!isBook && !settings.mediaEnabled) return { status: "disabled" };
 
   const target = getKeepTargetForItem(item, settings);
   if (!target) {
-    const keepTarget: KeepTarget =
-      item.type === "book" ? "books" : isTabType ? "tabs" : "media";
+    const keepTarget: KeepTarget = isBook ? "books" : "media";
     return {
       status: "missing_config",
       target: keepTarget,
@@ -260,9 +257,7 @@ export async function testKeepAppend(
   const noteTarget =
     target === "books"
       ? getKeepTargetForItem({ type: "book" }, settings)
-      : target === "tabs"
-        ? getKeepTargetForItem({ type: "tab" }, settings)
-        : getKeepTargetForItem({ type: "movie" }, settings);
+      : getKeepTargetForItem({ type: "movie" }, settings);
 
   if (!noteTarget) {
     return {
@@ -275,9 +270,7 @@ export async function testKeepAppend(
   const sample =
     target === "books"
       ? "Kept test | Sample Book | Author | 2026"
-      : target === "tabs"
-        ? "Kept test | https://example.com"
-        : "Kept test | Sample Movie (2026) | Drama | IMDb 8.0";
+      : "Kept test | Sample Movie (2026) | Drama | IMDb 8.0";
 
   await storeLastResult("Adding test line to Keep…", false);
 

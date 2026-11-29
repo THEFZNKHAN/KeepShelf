@@ -40,13 +40,3 @@ export function statusFilterWhileSearching(filter: StatusFilter, searching: bool
 export function defaultStatusFilter(view: DefaultView): StatusFilter {
   return view === "hide" ? "pending" : "all";
 }
-
-/**
- * The filter that is really applied on a shelf. A choice the shelf doesn't offer falls back: "Not watched" on a
- * shelf with only To do and Done (saved tabs) is just "To do", and anything else unknown is "All".
- */
-export function effectiveStatusFilter(filter: StatusFilter, available: StatusFilter[]): StatusFilter {
-  if (available.includes(filter)) return filter;
-  if (filter === "pending" && available.includes("todo")) return "todo";
-  return "all";
-}

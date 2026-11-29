@@ -37,7 +37,6 @@ export const PREF_CHOICES: Record<string, readonly string[]> = {
   "keepshelf.defaultView": ["hide", "all"],
   "keepshelf.searchOnline": ["row", "auto", "off"],
   "keepshelf.showBooks": ["on", "off"],
-  "keepshelf.showTabs": ["on", "off"],
   "keepshelf.theme": ["system", "light", "dark"],
 };
 
@@ -55,7 +54,7 @@ export interface SettingsSource {
 
 function hasKeepSetup(keep: KeepSettings): boolean {
   return Boolean(
-    keep.mediaEnabled || keep.booksEnabled || keep.tabsEnabled || keep.mediaNoteUrl || keep.booksNoteUrl || keep.tabsNoteUrl
+    keep.mediaEnabled || keep.booksEnabled || keep.mediaNoteUrl || keep.booksNoteUrl
   );
 }
 

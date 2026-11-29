@@ -7,6 +7,7 @@ import {
   importItems,
   mergeItems,
   restoreItems,
+  deleteRemovedItems,
   STORAGE_KEY,
 } from "../shared/storage.js";
 import {
@@ -15,7 +16,7 @@ import {
 } from "../shared/keep-settings.js";
 import { syncItemToKeep, testKeepAppend, getLastKeepResult, clearLastKeepResult } from "../shared/keep-sync.js";
 import type { KeepSyncResult } from "../shared/keep-settings.js";
-import { isHttpUrl, isSaveableTabUrl, linkItem, noteItem, tabItem, type NewItem } from "../shared/items.js";
+import type { NewItem } from "../shared/items.js";
 import { requestPageData } from "../shared/page-data.js";
 import type { EditableFields, MessageAction, MessageResponse, SavedItem, UserFields } from "../shared/types.js";
 import { isBookInfoEnabled, setBookInfoEnabled } from "../shared/book-info-settings.js";
@@ -85,7 +86,6 @@ import {
 // Storage writes are read-modify-write and Keep sync drives a single tab, so these must not overlap.
 const SERIAL_ACTIONS = new Set<MessageAction["action"]>([
   "save",
-  "saveTab",
   "delete",
   "update",
   "setStatus",
@@ -555,13 +555,6 @@ async function saveAndSync(partial: NewItem) {
   return { ok: true as const, item: saved, duplicate, keep, ...(!duplicate && similar.length ? { similar } : {}) };
 }
 
-async function saveTab(tab: chrome.tabs.Tab | undefined): Promise<MessageResponse> {
-  if (!isSaveableTabUrl(tab?.url)) {
-    return { ok: false, error: "Cannot save this page. Open a regular website first." };
-  }
-  return saveAndSync(tabItem(tab.title, tab.url));
-}
-
 const EDITABLE_KEYS: Array<keyof EditableFields> = [
   "title",
   "year",
@@ -569,8 +562,6 @@ const EDITABLE_KEYS: Array<keyof EditableFields> = [
   "imdbRating",
   "author",
   "publishedYear",
-  "url",
-  "body",
 ];
 
 function cleanChanges(
@@ -584,13 +575,6 @@ function cleanChanges(
     patch[key] = value || undefined;
   }
   if ("title" in patch && !patch.title) throw new Error("Title can't be empty.");
-  if (patch.url && !isHttpUrl(patch.url)) throw new Error("Enter a full http(s) URL.");
-  if ((item.type === "tab" || item.type === "link") && "url" in patch && !patch.url) {
-    throw new Error("URL can't be empty.");
-  }
-  if (item.type === "note" && patch.body) {
-    patch.title = noteItem(patch.body).title;
-  }
   return { ...patch, ...buildUserPatch(item, changes) };
 }
 
@@ -598,10 +582,6 @@ async function handleMessage(message: MessageAction): Promise<MessageResponse> {
   switch (message.action) {
     case "save":
       return saveAndSync(message.item);
-    case "saveTab": {
-      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-      return saveTab(tab);
-    }
     case "getAll": {
       const items = await getAllItems();
       return { ok: true, items };
@@ -792,8 +772,6 @@ async function handleMessage(message: MessageAction): Promise<MessageResponse> {
 /* ── Quick save: keyboard shortcut and right-click menu ─────────────── */
 
 const MENU_SAVE_PAGE = "keepshelf-save-page";
-const MENU_SAVE_LINK = "keepshelf-save-link";
-const MENU_SAVE_NOTE = "keepshelf-save-note";
 
 chrome.runtime.onStartup.addListener(() => {
   void syncPullAlarm().catch(() => undefined);
@@ -801,21 +779,21 @@ chrome.runtime.onStartup.addListener(() => {
   void syncReminderAlarm().catch(() => undefined);
 });
 
-chrome.runtime.onInstalled.addListener(() => {
+chrome.runtime.onInstalled.addListener((details) => {
+  // 2.0 removed the Tabs shelf: saved tabs, links and notes go on the first run after updating.
+  if (details.reason === "update") void runSerial(deleteRemovedItems).catch(() => undefined);
   void syncPullAlarm().catch(() => undefined);
   void syncReminderAlarm().catch(() => undefined);
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({ id: MENU_SAVE_PAGE, title: "Save page to Kept", contexts: ["page"] });
-    chrome.contextMenus.create({ id: MENU_SAVE_LINK, title: "Save link to Kept", contexts: ["link"] });
-    chrome.contextMenus.create({ id: MENU_SAVE_NOTE, title: "Save selection to Kept as a note", contexts: ["selection"] });
   });
 });
 
-/** Saves what the page is about (movie, book…) when detected, otherwise the tab itself. */
+/** Saves what the page is about (movie, series, anime or book), when Kept can read it. */
 async function savePageFromTab(tab: chrome.tabs.Tab): Promise<MessageResponse> {
   const data = tab.id ? await requestPageData(tab.id).catch(() => undefined) : undefined;
   if (data?.item) return saveAndSync(data.item);
-  return saveTab(tab);
+  return { ok: false, error: "Nothing to save on this page. Open a movie, show, anime or book page." };
 }
 
 function describeQuickSave(response: MessageResponse): { ok: boolean; message: string } {
@@ -842,14 +820,6 @@ async function quickSave(tab: chrome.tabs.Tab | undefined, save: () => Promise<M
 chrome.contextMenus.onClicked.addListener((info, tab) => {
   if (info.menuItemId === MENU_SAVE_PAGE && tab) {
     void quickSave(tab, () => savePageFromTab(tab));
-  } else if (info.menuItemId === MENU_SAVE_LINK && info.linkUrl) {
-    const url = info.linkUrl;
-    void quickSave(tab, async () =>
-      isHttpUrl(url) ? saveAndSync(linkItem(url)) : { ok: false, error: "Only http(s) links can be saved." }
-    );
-  } else if (info.menuItemId === MENU_SAVE_NOTE && info.selectionText?.trim()) {
-    const text = info.selectionText.trim();
-    void quickSave(tab, () => saveAndSync(noteItem(text)));
   }
 });
 

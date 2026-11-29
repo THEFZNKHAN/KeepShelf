@@ -234,5 +234,5 @@ test("needsBookInfo: books with no details yet, unless a wrong match was removed
   assert.equal(needsBookInfo({ type: "book" }), true);
   assert.equal(needsBookInfo({ type: "book", bookInfo: { workKey: "/works/OL1W", subjects: [], fetchedAt: 1 } }), false);
   assert.equal(needsBookInfo({ type: "book", bookInfoOptOut: true }), false);
-  for (const type of ["movie", "series", "anime", "tab"]) assert.equal(needsBookInfo({ type }), false, type);
+  for (const type of ["movie", "series", "anime"]) assert.equal(needsBookInfo({ type }), false, type);
 });

@@ -10,12 +10,11 @@ test("counts types, statuses, genres, tags and ratings", () => {
     { ...base, id: "1", title: "A", type: "movie", genre: "Drama, Sci-Fi", status: "done", done: true, doneAt: Date.UTC(2026, 10, 2), myRating: 8, tags: ["x"] },
     { ...base, id: "2", title: "B", type: "movie", genre: "drama", myRating: 6, tags: ["x", "y"] },
     { ...base, id: "3", title: "C", type: "book", done: true, doneAt: Date.UTC(2026, 8, 20) },
-    { ...base, id: "4", title: "D", type: "link", url: "https://x.com" },
   ];
   const s = computeStats(items, NOW);
-  assert.equal(s.total, 4);
-  assert.deepEqual(s.byType, { movie: 2, book: 1, link: 1 });
-  assert.deepEqual(s.byStatus, { plan: 2, in_progress: 0, done: 2, dropped: 0 });
+  assert.equal(s.total, 3);
+  assert.deepEqual(s.byType, { movie: 2, book: 1 });
+  assert.deepEqual(s.byStatus, { plan: 1, in_progress: 0, done: 2, dropped: 0 });
   assert.deepEqual(s.topGenres[0], { name: "Drama", count: 2 });
   assert.deepEqual(s.topTags[0], { name: "x", count: 2 });
   assert.equal(s.rating.average, 7);

@@ -85,8 +85,7 @@ export function computeStats(items: SavedItem[], now = Date.now(), months = 12):
     ratingByType[type] = round1(sum / n);
   }
 
-  const tracked = items.filter((i) => i.type !== "tab" && i.type !== "link" && i.type !== "note");
-  const finished = tracked.filter((i) => statusOf(i) === "done").length;
+  const finished = items.filter((i) => statusOf(i) === "done").length;
 
   return {
     total: items.length,
@@ -96,6 +95,6 @@ export function computeStats(items: SavedItem[], now = Date.now(), months = 12):
     topTags: topCounts(items.flatMap((i) => i.tags ?? []), 8),
     finishedPerMonth: [...monthCounts].map(([month, count]) => ({ month, count })),
     rating: { rated, average: rated ? round1(ratingSum / rated) : undefined, byType: ratingByType, distribution },
-    completionRate: tracked.length ? Math.round((finished / tracked.length) * 100) : undefined,
+    completionRate: items.length ? Math.round((finished / items.length) * 100) : undefined,
   };
 }

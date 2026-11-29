@@ -292,7 +292,7 @@ test("needsTmdbInfo: media with no info yet, unless a wrong match was removed", 
   for (const type of ["movie", "series", "anime"]) assert.equal(needsTmdbInfo({ type }), true, type);
   assert.equal(needsTmdbInfo({ type: "movie", tmdb: info }), false);
   assert.equal(needsTmdbInfo({ type: "movie", tmdbOptOut: true }), false);
-  for (const type of ["book", "tab", "link", "note"]) assert.equal(needsTmdbInfo({ type }), false, type);
+  for (const type of ["book"]) assert.equal(needsTmdbInfo({ type }), false, type);
 });
 
 test("a movie's digital (streaming) dates are kept per country, earliest first, ignoring other release types", () => {

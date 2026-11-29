@@ -1,4 +1,5 @@
 import { mergeUserData } from "./fuzzy.js";
+import { withoutRemovedTypes } from "./items.js";
 import type { ImportItem, SavedItem } from "./types.js";
 
 export const STORAGE_KEY = "trackbuddy_items";
@@ -86,36 +87,27 @@ export async function mergeItems(keepId: string, removeIds: string[]): Promise<S
  */
 export async function restoreItems(restored: SavedItem[]): Promise<SavedItem[]> {
   const byId = new Map((await getAllItems()).map((i) => [i.id, i]));
-  for (const item of restored) byId.set(item.id, item);
+  for (const item of withoutRemovedTypes(restored)) byId.set(item.id, item);
   const items = [...byId.values()].sort((a, b) => b.savedAt - a.savedAt);
   await chrome.storage.local.set({ [STORAGE_KEY]: items });
   return items;
+}
+
+/** Deletes saved tabs, links and notes, left from before the Tabs shelf was removed. Returns how many went. */
+export async function deleteRemovedItems(): Promise<number> {
+  const raw = (await chrome.storage.local.get(STORAGE_KEY))[STORAGE_KEY];
+  if (!Array.isArray(raw)) return 0;
+  const kept = withoutRemovedTypes(raw as Array<{ type?: unknown }>);
+  if (kept.length === raw.length) return 0;
+  await chrome.storage.local.set({ [STORAGE_KEY]: kept });
+  return raw.length - kept.length;
 }
 
 export async function clearAll(): Promise<void> {
   await chrome.storage.local.set({ [STORAGE_KEY]: [] });
 }
 
-export function normalizeUrl(url: string): string {
-  try {
-    const parsed = new URL(url.trim());
-    parsed.hash = "";
-    const path = parsed.pathname.replace(/\/+$/, "") || "/";
-    return `${parsed.protocol}//${parsed.hostname.toLowerCase()}${path}${parsed.search}`;
-  } catch {
-    return url.trim().toLowerCase();
-  }
-}
-
-export function dedupeKey(
-  item: Pick<SavedItem, "title" | "year" | "type" | "url" | "body">
-): string {
-  if (item.type === "tab" || item.type === "link") {
-    return `${item.type}|${normalizeUrl(item.url ?? "")}`;
-  }
-  if (item.type === "note") {
-    return `note|${(item.body ?? item.title ?? "").trim().toLowerCase()}`;
-  }
+export function dedupeKey(item: Pick<SavedItem, "title" | "year" | "type">): string {
   const year = (item.year ?? "").toLowerCase();
   return `${item.title.toLowerCase().trim()}|${year}|${item.type}`;
 }

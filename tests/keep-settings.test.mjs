@@ -23,11 +23,16 @@ test("isLikelyValidKeepNoteId rejects short or missing ids", () => {
   assert.equal(isLikelyValidKeepNoteId(undefined), false);
 });
 
-test("legacy enabled flag turns on media and books but not tabs", () => {
+test("legacy enabled flag turns on media and books", () => {
   const s = normalizeKeepSettings({ enabled: true });
   assert.equal(s.mediaEnabled, true);
   assert.equal(s.booksEnabled, true);
-  assert.equal(s.tabsEnabled, false);
+});
+
+test("settings left from the removed Tabs list are dropped", () => {
+  const url = `https://keep.google.com/#LIST/${LONG_ID}`;
+  const s = normalizeKeepSettings({ mediaEnabled: true, tabsEnabled: true, tabsNoteUrl: url, tabsNoteId: LONG_ID });
+  assert.deepEqual(Object.keys(s).filter((k) => k.startsWith("tabs")), []);
 });
 
 test("note ids are derived from URLs and cleared when the URL is removed", () => {
@@ -43,19 +48,16 @@ test("note ids are derived from URLs and cleared when the URL is removed", () =>
 
 test("items route to the matching Keep note only when enabled and linked", () => {
   const url = `https://keep.google.com/#LIST/${LONG_ID}`;
-  const s = normalizeKeepSettings({ tabsEnabled: true, tabsNoteUrl: url, booksNoteUrl: url });
-  assert.equal(getKeepTargetForType("note", s)?.target, "tabs");
-  assert.equal(getKeepTargetForType("link", s)?.noteId, LONG_ID);
-  assert.equal(getKeepTargetForType("book", s), null);
+  const s = normalizeKeepSettings({ booksEnabled: true, booksNoteUrl: url, mediaNoteUrl: url });
+  assert.equal(getKeepTargetForType("book", s)?.target, "books");
+  assert.equal(getKeepTargetForType("book", s)?.noteId, LONG_ID);
   assert.equal(getKeepTargetForType("movie", s), null);
 });
 
-test("isKeepOn follows the switch for the list behind each tab", () => {
-  const off = { mediaEnabled: false, booksEnabled: false, tabsEnabled: false };
-  for (const list of ["media", "books", "tabs"]) assert.equal(isKeepOn(list, off), false, list);
+test("isKeepOn follows the switch for the list behind each shelf", () => {
+  const off = { mediaEnabled: false, booksEnabled: false };
+  for (const list of ["media", "books"]) assert.equal(isKeepOn(list, off), false, list);
   assert.equal(isKeepOn("media", { ...off, mediaEnabled: true }), true);
   assert.equal(isKeepOn("books", { ...off, mediaEnabled: true }), false);
   assert.equal(isKeepOn("books", { ...off, booksEnabled: true }), true);
-  assert.equal(isKeepOn("tabs", { ...off, booksEnabled: true }), false);
-  assert.equal(isKeepOn("tabs", { ...off, tabsEnabled: true }), true);
 });
