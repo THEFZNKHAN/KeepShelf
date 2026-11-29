@@ -366,6 +366,49 @@
             </div>
           </details>
 
+          <details class="s-card" id="card-read">
+            <summary>
+              <span class="material-symbols-outlined s-card-icon">menu_book</span>
+              <span class="s-card-title">Read sites</span>
+              <span class="s-card-summary" id="read-summary">None</span>
+              <span class="material-symbols-outlined s-card-chevron">chevron_right</span>
+            </summary>
+            <div class="s-card-body">
+              <p class="s-hint">
+                Each book gets a button that opens it on these sites. Kept only builds the link; it never visits the site.
+              </p>
+              <div class="s-sub">Free libraries</div>
+              <ul id="read-defaults" class="watch-list"></ul>
+              <div class="s-sub">Your sites</div>
+              <ul id="read-list" class="watch-list"></ul>
+              <div class="s-box s-box-form">
+                <div class="watch-example">
+                  <span class="watch-example-label"><span class="watch-step">1</span>A book's page on the site, a chapter, or a search for one book</span>
+                  <input type="url" id="read-url" placeholder="https://…" autocomplete="off" spellcheck="false" />
+                  <select id="read-item" class="view-select" aria-label="Which book is that page for?"></select>
+                </div>
+                <button type="button" id="read-add" class="btn btn-primary btn-wide">Add this site</button>
+              </div>
+              <div id="read-settings-status" class="settings-toast" hidden>
+                <div class="settings-toast-content">
+                  <span id="read-settings-status-icon" class="material-symbols-outlined">check_circle</span>
+                  <span id="read-settings-status-text"></span>
+                </div>
+              </div>
+              <details class="s-more">
+                <summary>How it works</summary>
+                <div class="s-more-body">
+                  <p>Paste the address of one book's page and say which book it is. Kept works out how the site builds its
+                  addresses (from the title, the author or the Open Library id) and uses that for every other book.</p>
+                  <p>If the address is a chapter page (such as …/novel/the-way-of-kings/chapter-12), the link opens the chapter
+                  after your progress, or chapter 1 if you haven't started. Keep your progress at the last chapter you read.</p>
+                  <p>If a site's book addresses can't be worked out (some add random letters), paste a search results page for one
+                  book instead, and each book gets a button that opens that site's search.</p>
+                </div>
+              </details>
+            </div>
+          </details>
+
           <details class="s-card" id="card-quick">
             <summary>
               <span class="material-symbols-outlined s-card-icon">bolt</span>

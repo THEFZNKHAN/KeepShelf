@@ -116,7 +116,7 @@ const fail = (error: string): LearnResult => ({ ok: false, error });
  * part of a word too (so "beast" isn't found inside "heart-of-the-beast"), except straight after an earlier
  * replacement such as `{tmdb_id}-beast`.
  */
-function replaceStandalone(text: string, value: string, token: string, dashed = false): string {
+export function replaceStandalone(text: string, value: string, token: string, dashed = false): string {
   const escaped = value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const before = dashed ? "(?:(?<![\\w-])|(?<=\\}-))" : "(?<!\\w)";
   // A title in a path can be followed by an episode, as in one-piece-episode-1180.
@@ -128,7 +128,7 @@ function replaceStandalone(text: string, value: string, token: string, dashed = 
  * Finds the title as search text in the path and query of an example, and returns the address with it replaced,
  * or undefined when it isn't there. The full title is tried first, then the main name before a colon.
  */
-function learnSearch(rest: string, facts: TitleFacts): string | undefined {
+export function learnSearch(rest: string, facts: Pick<TitleFacts, "title">): string | undefined {
   const [pathPart, ...queryParts] = rest.split("?");
   const hasQuery = queryParts.length > 0;
   const forms: Array<{ text: string; plus: WatchToken; pct: WatchToken }> = [{ text: facts.title, plus: "q_plus", pct: "q_pct" }];

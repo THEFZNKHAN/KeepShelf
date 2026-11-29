@@ -51,6 +51,22 @@ import {
   type Learned,
   type WatchSite,
 } from "../shared/watch-sites.js";
+import {
+  DEFAULT_READ_SITES,
+  READ_DEFAULTS_KEY,
+  READ_SITES_KEY,
+  bookFacts,
+  describeReadPattern,
+  getReadSettings,
+  isDefaultOn,
+  isReadSearch,
+  learnReadPattern,
+  readLinks,
+  removeReadSite,
+  saveReadSite,
+  setReadDefault,
+  type ReadSite,
+} from "../shared/read-sites.js";
 import { groupTags } from "../shared/tag-filter.js";
 import { createTagPicker } from "./tag-picker.js";
 import { OPENLIBRARY_NOTICE, bookCoverUrl, bookRating, isBookItem, needsBookInfo, totalPages } from "../shared/openlibrary.js";
@@ -156,6 +172,9 @@ let searchQuery = "";
 let tmdbConfigured = false;
 /** Sites the user added in Settings; each gets a "Watch" button on titles it can link to. */
 let watchSites: WatchSite[] = [];
+/** Sites the user added for books, and which built-in ones are switched on or off. */
+let readSites: ReadSite[] = [];
+let readDefaults: Record<string, boolean> = {};
 let bookInfoEnabled = false;
 let tagFilter = "";
 let listFilter = remembering ? (localStorage.getItem("keepshelf.list") ?? "") : "";
@@ -1082,16 +1101,19 @@ function createRowActions(item: SavedItem): HTMLElement {
     actions.append(createRowAction("exposure_plus_1", `Mark ${step.label} as watched`, () => void watchedNextEpisode(item)));
   }
 
-  const links = watchLinks(item, watchSites);
+  const isBook = item.type === "book";
+  const links = isBook ? readLinks(item, readSites, readDefaults) : watchLinks(item, watchSites);
+  const openIcon = isBook ? "menu_book" : "play_circle";
+  const openWord = isBook ? "Read" : "Watch";
   if (links.length <= MAX_ROW_WATCH_BUTTONS) {
     for (const link of links) {
       actions.append(
-        createRowAction(link.search ? "search" : "play_circle", `${link.search ? "Search" : "Watch"} on ${link.host}`, () => void chrome.tabs.create({ url: link.url }))
+        createRowAction(link.search ? "search" : openIcon, `${link.search ? "Search" : openWord} on ${link.host}`, () => void chrome.tabs.create({ url: link.url }))
       );
     }
   } else {
     // Too many to fit in a row: one button opens the card, which lists them all.
-    actions.append(createRowAction("play_circle", `Watch or search on ${links.length} sites`, () => showDetails(item, "info")));
+    actions.append(createRowAction(openIcon, `${openWord} or search on ${links.length} sites`, () => showDetails(item, "info")));
   }
 
   actions.append(createRowAction("edit", "Edit", () => openEditDialog(item)));
@@ -3668,6 +3690,166 @@ document.getElementById("card-watch")!.addEventListener("toggle", (e) => {
   if ((e.target as HTMLDetailsElement).open) fillWatchItemPickers();
 });
 
+/* ── Read sites ──────────────────────────────────────────── */
+
+const readUrlEl = document.getElementById("read-url") as HTMLInputElement;
+const readItemEl = document.getElementById("read-item") as HTMLSelectElement;
+const readAddEl = document.getElementById("read-add") as HTMLButtonElement;
+const readListEl = document.getElementById("read-list")!;
+const readDefaultsEl = document.getElementById("read-defaults")!;
+const readSummaryEl = document.getElementById("read-summary")!;
+const readStatusEl = document.getElementById("read-settings-status")!;
+const readStatusTextEl = document.getElementById("read-settings-status-text")!;
+const readStatusIconEl = document.getElementById("read-settings-status-icon")!;
+const readStatusTimer: { value: ReturnType<typeof setTimeout> | undefined } = { value: undefined };
+
+function showReadStatus(msg: string, err = false, ms = 8000): void {
+  showSectionStatus(readStatusEl, readStatusTextEl, readStatusIconEl, readStatusTimer, msg, err, ms);
+}
+
+function fillReadItemPicker(): void {
+  const chosen = readItemEl.value;
+  const books = allItems.filter((i) => i.type === "book");
+  readItemEl.replaceChildren(new Option("Which book is that page for?", ""));
+  for (const item of books) readItemEl.append(new Option(`${item.title}${item.author ? ` · ${item.author}` : ""}`, item.id));
+  readItemEl.value = books.some((i) => i.id === chosen) ? chosen : "";
+}
+
+/** A row with an on/off switch, a name and lines under it, like a watch site's row. */
+function readRow(name: string, lines: string[], on: boolean, onToggle: (on: boolean) => void, remove?: () => void): HTMLLIElement {
+  const row = document.createElement("li");
+  row.className = "watch-row";
+  row.classList.toggle("is-off", !on);
+  const toggle = document.createElement("label");
+  toggle.className = "switch";
+  toggle.title = on ? `Switch ${name} off` : `Switch ${name} on`;
+  const box = document.createElement("input");
+  box.type = "checkbox";
+  box.checked = on;
+  box.setAttribute("aria-label", `Show buttons for ${name}`);
+  box.addEventListener("change", () => onToggle(box.checked));
+  const track = document.createElement("span");
+  track.className = "switch-track";
+  toggle.append(box, track);
+  const text = document.createElement("div");
+  text.className = "watch-row-text";
+  const host = document.createElement("span");
+  host.className = "watch-row-host";
+  host.textContent = name;
+  text.append(host);
+  for (const line of lines) {
+    const el = document.createElement("span");
+    el.className = "watch-row-pattern";
+    el.textContent = line;
+    el.title = line;
+    text.append(el);
+  }
+  row.append(toggle, text);
+  if (remove) {
+    const buttons = document.createElement("div");
+    buttons.className = "watch-row-buttons";
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn btn-outline btn-sm";
+    btn.textContent = "Remove";
+    btn.addEventListener("click", remove);
+    buttons.append(btn);
+    row.append(buttons);
+  }
+  return row;
+}
+
+function renderReadSites(): void {
+  const on = DEFAULT_READ_SITES.filter((d) => isDefaultOn(d, readDefaults)).length + readSites.filter((s) => s.enabled !== false).length;
+  readSummaryEl.textContent = on === 0 ? "None" : `${on} on`;
+  readSummaryEl.classList.toggle("is-ok", on > 0);
+  readDefaultsEl.replaceChildren(
+    ...DEFAULT_READ_SITES.map((d) =>
+      readRow(d.name, [d.note], isDefaultOn(d, readDefaults), (value) => void saveReadDefault(d.id, value))
+    )
+  );
+  readListEl.replaceChildren(
+    ...readSites.map((site) =>
+      readRow(
+        site.host,
+        [describeReadPattern(site), ...(isReadSearch(site) ? ["Opens this site's search for each book."] : [])],
+        site.enabled !== false,
+        (value) => void saveReadSiteEnabled(site, value),
+        () => void removeOwnReadSite(site.host)
+      )
+    )
+  );
+}
+
+async function loadReadSites(): Promise<void> {
+  try {
+    ({ sites: readSites, defaults: readDefaults } = await getReadSettings());
+  } catch {
+    readSites = [];
+    readDefaults = {};
+  }
+  renderReadSites();
+  render();
+}
+
+async function saveReadDefault(id: string, on: boolean): Promise<void> {
+  try {
+    readDefaults = await setReadDefault(id, on);
+  } catch (err) {
+    showReadStatus(err instanceof Error ? err.message : "Could not save that.", true);
+  }
+  renderReadSites();
+  render();
+}
+
+async function saveReadSiteEnabled(site: ReadSite, on: boolean): Promise<void> {
+  try {
+    readSites = await saveReadSite({ host: site.host, template: site.template, ...(on ? {} : { enabled: false }) });
+  } catch (err) {
+    showReadStatus(err instanceof Error ? err.message : "Could not save that.", true);
+  }
+  renderReadSites();
+  render();
+}
+
+async function removeOwnReadSite(host: string): Promise<void> {
+  try {
+    readSites = await removeReadSite(host);
+    showReadStatus(`Removed ${host}.`);
+  } catch (err) {
+    showReadStatus(err instanceof Error ? err.message : "Could not remove the site.", true);
+  }
+  renderReadSites();
+  render();
+}
+
+async function addReadSite(): Promise<void> {
+  readAddEl.disabled = true;
+  try {
+    if (!readUrlEl.value.trim()) throw new Error("Paste the address of one book's page first.");
+    const item = allItems.find((i) => i.id === readItemEl.value);
+    const facts = item ? bookFacts(item) : undefined;
+    if (!facts) throw new Error("Pick which book that page is for.");
+    const learned = learnReadPattern(readUrlEl.value, facts);
+    if (!learned.ok) throw new Error(learned.error);
+    readSites = await saveReadSite(learned.site);
+    readUrlEl.value = "";
+    readItemEl.value = "";
+    renderReadSites();
+    render();
+    showReadStatus(`Added ${learned.site.host}. Books it can link to now have a read button.`);
+  } catch (err) {
+    showReadStatus(err instanceof Error ? err.message : "Could not add the site.", true);
+  } finally {
+    readAddEl.disabled = false;
+  }
+}
+
+readAddEl.addEventListener("click", () => void addReadSite());
+document.getElementById("card-read")!.addEventListener("toggle", (e) => {
+  if ((e.target as HTMLDetailsElement).open) fillReadItemPicker();
+});
+
 /* ── Book info settings ──────────────────────────────────── */
 
 const prefBookInfoEl = document.getElementById("pref-book-info") as HTMLInputElement;
@@ -3929,17 +4111,17 @@ function showDetails(item: SavedItem, mode: DetailMode): void {
   pickWatchEl.replaceChildren(
     // A trailer for any title TMDB knows, ahead of the sites where you watch it.
     ...(info && item.tmdb ? [trailerButton(item)] : []),
-    ...watchLinks(item, watchSites).map((link) => {
+    ...(item.type === "book" ? readLinks(item, readSites, readDefaults) : watchLinks(item, watchSites)).map((link) => {
       const btn = document.createElement("button");
       btn.type = "button";
       // Tinted, not solid: on the card, Close is the one strong button.
       btn.className = info ? "btn btn-tinted btn-sm" : "btn btn-outline btn-sm";
-      const label = `${link.search ? "Search" : "Watch"} on ${link.host}`;
+      const label = `${link.search ? "Search" : item.type === "book" ? "Read" : "Watch"} on ${link.host}`;
       btn.title = label;
       // The icon says what it does, so the host is enough text on the compact card.
       const icon = document.createElement("span");
       icon.className = "material-symbols-outlined btn-icon";
-      icon.textContent = link.search ? "search" : "play_circle";
+      icon.textContent = link.search ? "search" : item.type === "book" ? "menu_book" : "play_circle";
       const host = document.createElement("span");
       host.className = "btn-label";
       host.textContent = link.host;
@@ -4634,7 +4816,7 @@ const backupIncludeSettingsEl = document.getElementById("backup-include-settings
 
 /** Reads the settings that go into a backup. Everything is checked on the way out. */
 async function gatherSettings(): Promise<SettingsBackup | undefined> {
-  const stored = await chrome.storage.local.get([TMDB_TOKEN_KEY, WATCH_SITES_KEY, REMINDERS_KEY, NEW_SEASONS_KEY, BOOK_INFO_KEY]);
+  const stored = await chrome.storage.local.get([TMDB_TOKEN_KEY, WATCH_SITES_KEY, READ_SITES_KEY, READ_DEFAULTS_KEY, REMINDERS_KEY, NEW_SEASONS_KEY, BOOK_INFO_KEY]);
   const keep = await sendToBackground({ action: "getKeepSettings" });
   const traktNow = await sendToBackground({ action: "traktStatus" });
   const t = traktNow.ok && "trakt" in traktNow ? traktNow.trakt : undefined;
@@ -4645,6 +4827,8 @@ async function gatherSettings(): Promise<SettingsBackup | undefined> {
       tmdbToken: stored[TMDB_TOKEN_KEY],
       keep: keep.ok && "settings" in keep ? keep.settings : undefined,
       watchSites: stored[WATCH_SITES_KEY],
+      readSites: stored[READ_SITES_KEY],
+      readDefaults: stored[READ_DEFAULTS_KEY],
       remindersEnabled: stored[REMINDERS_KEY],
       newSeasonReminders: stored[NEW_SEASONS_KEY],
       bookInfoEnabled: stored[BOOK_INFO_KEY],
@@ -4670,6 +4854,8 @@ async function applySettings(settings: SettingsBackup): Promise<void> {
   if (settings.tmdbToken) await ask({ action: "setTmdbToken", token: settings.tmdbToken });
   if (settings.keep) await ask({ action: "setKeepSettings", settings: settings.keep });
   if (settings.watchSites) await chrome.storage.local.set({ [WATCH_SITES_KEY]: settings.watchSites });
+  if (settings.readSites) await chrome.storage.local.set({ [READ_SITES_KEY]: settings.readSites });
+  if (settings.readDefaults) await chrome.storage.local.set({ [READ_DEFAULTS_KEY]: settings.readDefaults });
   if (settings.remindersEnabled !== undefined) await ask({ action: "setRemindersEnabled", enabled: settings.remindersEnabled });
   if (settings.newSeasonReminders !== undefined) await ask({ action: "setNewSeasonReminders", enabled: settings.newSeasonReminders });
   if (settings.bookInfoEnabled !== undefined) await ask({ action: "setBookInfoEnabled", enabled: settings.bookInfoEnabled });
@@ -4685,7 +4871,7 @@ async function applySettings(settings: SettingsBackup): Promise<void> {
       /* the preference just won't be restored */
     }
   }
-  await Promise.all([loadKeepSettings(), loadTmdbSettings(), loadReminderSettings(), loadBookInfoSettings(), loadWatchSites(), loadTraktSettings()]);
+  await Promise.all([loadKeepSettings(), loadTmdbSettings(), loadReminderSettings(), loadBookInfoSettings(), loadWatchSites(), loadReadSites(), loadTraktSettings()]);
   renderPrefs();
   syncTheme();
 }
@@ -5288,5 +5474,6 @@ void loadItems().then(async () => {
 void loadKeepSettings();
 void loadTmdbSettings();
 void loadWatchSites();
+void loadReadSites();
 void loadBookInfoSettings();
 void loadReminderSettings();

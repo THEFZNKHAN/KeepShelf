@@ -133,3 +133,11 @@ test("Trakt settings are checked when read back", () => {
   assert.equal(sanitizeSettings({ trakt: { clientId: "bad id!", auto: true } }), undefined, "switches without a valid app are dropped");
   assert.equal(sanitizeSettings({ trakt: "x" }), undefined);
 });
+
+test("read sites and built-in read site switches travel in a backup", () => {
+  const read = { host: "novels.example", template: "https://novels.example/novel/{slug}" };
+  const s = sanitizeSettings({ readSites: [read, { template: "https://bad.example/x" }], readDefaults: { gutenberg: false, openlibrary: true, nope: true } });
+  assert.deepEqual(s, { readSites: [read], readDefaults: { gutenberg: false } });
+  assert.deepEqual(describeSettings(s), ["1 read site", "your switches and preferences"]);
+  assert.equal(sanitizeSettings({ readSites: [], readDefaults: { openlibrary: true } }), undefined);
+});

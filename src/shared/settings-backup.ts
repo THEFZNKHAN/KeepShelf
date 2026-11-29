@@ -1,6 +1,7 @@
 import { normalizeKeepSettings, type KeepSettings } from "./keep-settings.js";
 import { parseTmdbToken } from "./tmdb.js";
 import { sanitizeWatchSites, type WatchSite } from "./watch-sites.js";
+import { sanitizeReadDefaults, sanitizeReadSites, type ReadSite } from "./read-sites.js";
 import { cleanClientId } from "./trakt-auth.js";
 import { PULL_INTERVALS, type PullInterval } from "./trakt-pull.js";
 
@@ -21,6 +22,9 @@ export interface SettingsBackup {
   tmdbToken?: string;
   keep?: KeepSettings;
   watchSites?: WatchSite[];
+  readSites?: ReadSite[];
+  /** Built-in read sites switched on or off, by id. */
+  readDefaults?: Record<string, boolean>;
   remindersEnabled?: boolean;
   /** Also announce new seasons of shows you have finished. */
   newSeasonReminders?: boolean;
@@ -45,6 +49,8 @@ export interface SettingsSource {
   tmdbToken?: unknown;
   keep?: unknown;
   watchSites?: unknown;
+  readSites?: unknown;
+  readDefaults?: unknown;
   remindersEnabled?: unknown;
   newSeasonReminders?: unknown;
   bookInfoEnabled?: unknown;
@@ -73,6 +79,10 @@ export function sanitizeSettings(raw: unknown): SettingsBackup | undefined {
 
   const sites = sanitizeWatchSites(input.watchSites);
   if (sites.length > 0) out.watchSites = sites;
+  const readSites = sanitizeReadSites(input.readSites);
+  if (readSites.length > 0) out.readSites = readSites;
+  const readDefaults = sanitizeReadDefaults(input.readDefaults);
+  if (Object.keys(readDefaults).length > 0) out.readDefaults = readDefaults;
 
   if (typeof input.remindersEnabled === "boolean") out.remindersEnabled = input.remindersEnabled;
   if (typeof input.newSeasonReminders === "boolean") out.newSeasonReminders = input.newSeasonReminders;
@@ -113,8 +123,9 @@ export function describeSettings(settings: SettingsBackup): string[] {
   if (settings.tmdbToken) parts.push("your TMDB token");
   if (settings.keep) parts.push("your Keep links");
   if (settings.watchSites) parts.push(`${settings.watchSites.length} watch site${settings.watchSites.length === 1 ? "" : "s"}`);
+  if (settings.readSites) parts.push(`${settings.readSites.length} read site${settings.readSites.length === 1 ? "" : "s"}`);
   if (settings.trakt) parts.push("your Trakt app (connect again afterwards)");
-  if (settings.remindersEnabled !== undefined || settings.newSeasonReminders !== undefined || settings.bookInfoEnabled !== undefined || settings.prefs) {
+  if (settings.remindersEnabled !== undefined || settings.newSeasonReminders !== undefined || settings.bookInfoEnabled !== undefined || settings.readDefaults || settings.prefs) {
     parts.push("your switches and preferences");
   }
   return parts;
